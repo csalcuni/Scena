@@ -163,6 +163,17 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
     }
   }
 
+  void _showPosterViewer(MediaItem media) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.92),
+      builder: (context) => _PosterViewer(
+        media: media,
+        heroTag: 'poster:${media.key}',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final type = _type;
@@ -310,6 +321,7 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
                           media: media,
                           entry: entry,
                           isTv: isTv,
+                          onPosterTap: () => _showPosterViewer(media),
                         ),
                         const SizedBox(height: 22),
                         _ActionsSection(
@@ -418,11 +430,13 @@ class _HeaderSection extends StatelessWidget {
     required this.media,
     required this.entry,
     required this.isTv,
+    required this.onPosterTap,
   });
 
   final MediaItem media;
   final LibraryEntryWithMedia? entry;
   final bool isTv;
+  final VoidCallback onPosterTap;
 
   @override
   Widget build(BuildContext context) {
@@ -439,13 +453,44 @@ class _HeaderSection extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Hero(
-          tag: 'poster:${media.key}',
-          child: MediaPoster(
-            media: media,
-            width: context.isCompact ? 108 : 160,
-            height: context.isCompact ? 162 : 240,
-            borderRadius: 16,
+        Semantics(
+          button: true,
+          label: 'Ingrandisci locandina di ${media.title}',
+          child: GestureDetector(
+            onTap: onPosterTap,
+            child: Stack(
+              children: [
+                Hero(
+                  tag: 'poster:${media.key}',
+                  child: MediaPoster(
+                    media: media,
+                    width: context.isCompact ? 108 : 160,
+                    height: context.isCompact ? 162 : 240,
+                    borderRadius: 16,
+                  ),
+                ),
+                const Positioned(
+                  right: 8,
+                  bottom: 8,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Color(0x99000000),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.zoom_in_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(width: 16),
@@ -520,6 +565,108 @@ class _HeaderSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Locandina ingrandita: condivide l'Hero con il dettaglio e si chiude
+/// toccando l'immagine o il pulsante in alto a destra.
+class _PosterViewer extends StatelessWidget {
+  const _PosterViewer({required this.media, required this.heroTag});
+
+  final MediaItem media;
+  final String heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      clipBehavior: Clip.none,
+      insetPadding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final screen = MediaQuery.sizeOf(context);
+          final maxWidth =
+              constraints.hasBoundedWidth ? constraints.maxWidth : screen.width;
+          final maxHeight = constraints.hasBoundedHeight
+              ? constraints.maxHeight
+              : screen.height;
+          final posterRatio = 2 / 3;
+          var width = maxWidth;
+          var height = width / posterRatio;
+          if (height > maxHeight) {
+            height = maxHeight;
+            width = height * posterRatio;
+          }
+
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: 'Chiudi locandina ingrandita',
+                  child: Hero(
+                    tag: heroTag,
+                    child: MediaArtwork(
+                      path: media.posterPath,
+                      width: width,
+                      height: height,
+                      borderRadius: 20,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 8,
+                top: 8,
+                child: IconButton.filledTonal(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: 'Chiudi',
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(20),
+                      ),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.75),
+                        ],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 14),
+                      child: Text(
+                        media.title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
