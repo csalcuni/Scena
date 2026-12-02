@@ -17,12 +17,12 @@ class ScenaLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = BorderRadius.circular(size * 0.28);
     final mark = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: context.scenaColors.gold,
-        borderRadius: BorderRadius.circular(size * 0.28),
+        borderRadius: radius,
         boxShadow: [
           BoxShadow(
             color: context.scenaColors.glow.withValues(alpha: 0.45),
@@ -31,10 +31,14 @@ class ScenaLogo extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(
-        Icons.local_movies_rounded,
-        size: size * 0.62,
-        color: theme.colorScheme.surface,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          'assets/logo/scena-icon.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+        ),
       ),
     );
 
