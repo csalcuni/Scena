@@ -253,7 +253,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 24),
                   ListTargetSelector(
                     value: _targetListId,
                     onChanged: (listId) =>
@@ -282,38 +282,40 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   ) {
     final theme = Theme.of(context);
     if (!state.hasSearched) {
-      return EmptyState(
-        icon: Icons.travel_explore_rounded,
-        title: 'Trova il prossimo titolo',
-        message:
-            'Cerca un film o una serie, poi salvalo nella libreria. Scena lo '
-            'userà per le proposte della serata.',
-        actions: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final example in const [
-                'Dune',
-                'The Bear',
-                'Parasite',
-                'Fleabag',
-              ])
-                ActionChip(
-                  label: Text(example),
-                  onPressed: () {
-                    _textController.text = example;
-                    _textController.selection = TextSelection.collapsed(
-                      offset: example.length,
-                    );
-                    setState(() {});
-                    _runSearch(example, updateUrl: true);
-                  },
-                ),
-            ],
-          ),
-        ],
+      return Center(
+        child: EmptyState(
+          icon: Icons.travel_explore_rounded,
+          title: 'Trova il prossimo titolo',
+          message:
+              'Cerca un film o una serie, poi salvalo nella libreria. Scena lo '
+              'userà per le proposte della serata.',
+          actions: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final example in const [
+                  'Dune',
+                  'The Bear',
+                  'Parasite',
+                  'Fleabag',
+                ])
+                  ActionChip(
+                    label: Text(example),
+                    onPressed: () {
+                      _textController.text = example;
+                      _textController.selection = TextSelection.collapsed(
+                        offset: example.length,
+                      );
+                      setState(() {});
+                      _runSearch(example, updateUrl: true);
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
       );
     }
 
@@ -338,19 +340,23 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
 
     if (state.error != null) {
-      return ErrorView(
-        message: state.error!,
-        onRetry: () => _runSearch(_textController.text, updateUrl: true),
+      return Center(
+        child: ErrorView(
+          message: state.error!,
+          onRetry: () => _runSearch(_textController.text, updateUrl: true),
+        ),
       );
     }
 
     if (state.items.isEmpty) {
-      return EmptyState(
-        icon: Icons.search_off_rounded,
-        title: 'Nessun risultato',
-        message:
-            'Non ho trovato «${state.query}». Controlla il titolo o '
-            'prova a cambiare tra film e serie.',
+      return Center(
+        child: EmptyState(
+          icon: Icons.search_off_rounded,
+          title: 'Nessun risultato',
+          message:
+              'Non ho trovato «${state.query}». Controlla il titolo o '
+              'prova a cambiare tra film e serie.',
+        ),
       );
     }
 

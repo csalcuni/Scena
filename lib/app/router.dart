@@ -163,16 +163,11 @@ class AppShell extends ConsumerWidget {
                 ? NavigationRailLabelType.none
                 : NavigationRailLabelType.selected,
             groupAlignment: -0.65,
-            leading: Padding(
-              padding: EdgeInsets.fromLTRB(
-                isExpanded ? 20 : 0,
-                18,
-                isExpanded ? 20 : 0,
-                26,
+            leading: const Padding(
+              padding: EdgeInsets.only(top: 18, bottom: 26),
+              child: Center(
+                child: ScenaLogo(size: 68, showWordmark: false),
               ),
-              child: isExpanded
-                  ? const ScenaLogo(size: 34)
-                  : const ScenaLogo(size: 34, showWordmark: false),
             ),
             trailing: Expanded(
               child: Align(
