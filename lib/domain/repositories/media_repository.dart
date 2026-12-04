@@ -8,6 +8,16 @@ abstract interface class MediaRepository {
     int page = 1,
   });
 
+  /// Titoli in uscita a partire da [from], senza vincoli di mercato.
+  Future<MediaPage> newReleases({
+    required MediaType type,
+    required DateTime from,
+    int page = 1,
+  });
+
+  /// I titoli con il voto TMDB più alto, senza vincoli di mercato.
+  Future<MediaPage> topRated({required MediaType type, int page = 1});
+
   Future<MediaDetails> getDetails({
     required MediaType type,
     required int tmdbId,

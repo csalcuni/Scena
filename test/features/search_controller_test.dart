@@ -44,6 +44,20 @@ class _SearchMediaRepository implements MediaRepository {
   }
 
   @override
+  Future<MediaPage> newReleases({
+    required MediaType type,
+    required DateTime from,
+    int page = 1,
+  }) async {
+    return const MediaPage(items: [], page: 1, totalPages: 0, totalResults: 0);
+  }
+
+  @override
+  Future<MediaPage> topRated({required MediaType type, int page = 1}) async {
+    return const MediaPage(items: [], page: 1, totalPages: 0, totalResults: 0);
+  }
+
+  @override
   Future<List<Genre>> getGenres(MediaType type) async => const [];
 
   @override

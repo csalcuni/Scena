@@ -288,6 +288,120 @@ class MockMediaRepository implements MediaRepository {
           'Tre vicini appassionati di true crime indagano su un omicidio nel '
           'loro palazzo e registrano un podcast.',
     ),
+    // Titoli demo con date future: rendono verificabile la sezione Scopri
+    // anche senza TMDB. Le date sono relative al primo avvio della demo.
+    _movie(
+      id: 990001,
+      title: 'L’ultima proiezione',
+      original: 'The Last Screening',
+      year: _releaseIn(4).year,
+      runtime: 118,
+      genres: [18, 9648],
+      vote: 7.4,
+      overview:
+          'Un proiezionista scopre un film che nessuno ricorda di aver '
+          'distribuito e decide di ritrovare chi lo ha girato.',
+      poster: '/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
+    ).copyWith(releaseDate: _releaseIn(4)),
+    _movie(
+      id: 990002,
+      title: 'Notte a Torino',
+      original: 'Night in Turin',
+      year: _releaseIn(11).year,
+      runtime: 104,
+      genres: [80, 53],
+      vote: 7.1,
+      overview:
+          'Una corriere notturna attraversa la città con un pacco che non '
+          'doveva aprire.',
+      poster: '/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg',
+    ).copyWith(releaseDate: _releaseIn(11)),
+    _movie(
+      id: 990003,
+      title: 'Il giardino di vetro',
+      original: 'The Glass Garden',
+      year: _releaseIn(18).year,
+      runtime: 127,
+      genres: [18, 14],
+      vote: 7.7,
+      overview:
+          'Due sorelle ereditano una serra impossibile e con essa le regole '
+          'di un gioco che la loro madre non ha mai spiegato.',
+      poster: '/74hLDKjD5aGYOotO6esUVaeISa2.jpg',
+    ).copyWith(releaseDate: _releaseIn(18)),
+    _movie(
+      id: 990004,
+      title: 'Orbita 9',
+      original: 'Orbit 9',
+      year: _releaseIn(25).year,
+      runtime: 141,
+      genres: [878, 12],
+      vote: 7.2,
+      overview:
+          'L’equipaggio di una stazione orbitale riceve un segnale che sembra '
+          'arrivare dalla Terra di domani.',
+      poster: '/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg',
+    ).copyWith(releaseDate: _releaseIn(25)),
+    _tv(
+      id: 990101,
+      title: 'Il confine',
+      original: 'The Border',
+      year: _releaseIn(6).year,
+      genres: [18, 9648],
+      vote: 7.8,
+      seasons: 1,
+      episodes: 8,
+      episodeRuntime: 52,
+      overview:
+          'In un paese di montagna, ogni inverno qualcuno attraversa il valico '
+          'e nessuno ricorda di averlo visto arrivare.',
+      poster: '/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
+    ).copyWith(releaseDate: _releaseIn(6), tvStatus: 'Planned'),
+    _tv(
+      id: 990102,
+      title: 'Stazione zero',
+      original: 'Station Zero',
+      year: _releaseIn(13).year,
+      genres: [878, 53],
+      vote: 7.5,
+      seasons: 1,
+      episodes: 6,
+      episodeRuntime: 48,
+      overview:
+          'Una squadra di tecnici riattiva una stazione scientifica isolata e '
+          'scopre che l’esperimento non si è mai fermato.',
+      poster: '/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg',
+    ).copyWith(releaseDate: _releaseIn(13), tvStatus: 'Planned'),
+    _tv(
+      id: 990103,
+      title: 'Voci di quartiere',
+      original: 'Neighborhood Voices',
+      year: _releaseIn(20).year,
+      genres: [35, 18],
+      vote: 7.3,
+      seasons: 2,
+      episodes: 16,
+      episodeRuntime: 30,
+      overview:
+          'Le vite incrociate degli abitanti di un condominio raccontate '
+          'attraverso il citofono.',
+      poster: '/mZ4gBdfkhP9tvLH1DO4mDI56Feh.jpg',
+    ).copyWith(releaseDate: _releaseIn(20), tvStatus: 'Planned'),
+    _tv(
+      id: 990104,
+      title: 'La marea',
+      original: 'The Tide',
+      year: _releaseIn(27).year,
+      genres: [18, 9648],
+      vote: 7.6,
+      seasons: 1,
+      episodes: 10,
+      episodeRuntime: 55,
+      overview:
+          'Quando il mare si ritira oltre ogni record, un’isola riemerge con '
+          'le case ancora intatte.',
+      poster: '/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg',
+    ).copyWith(releaseDate: _releaseIn(27), tvStatus: 'Planned'),
   ];
 
   static const Map<int, List<String>> _castByTmdbId = {
@@ -367,6 +481,39 @@ class MockMediaRepository implements MediaRepository {
   }
 
   @override
+  Future<MediaPage> newReleases({
+    required MediaType type,
+    required DateTime from,
+    int page = 1,
+  }) async {
+    await _wait();
+    final startOfDay = DateTime(from.year, from.month, from.day);
+    final matches =
+        _catalog
+            .where((item) => item.mediaType == type)
+            .where(_hasPoster)
+            .where((item) {
+              final date = item.releaseDate;
+              return date != null && !date.isBefore(startOfDay);
+            })
+            .toList(growable: false)
+          ..sort((a, b) => a.releaseDate!.compareTo(b.releaseDate!));
+    return _catalogPage(matches, page);
+  }
+
+  @override
+  Future<MediaPage> topRated({required MediaType type, int page = 1}) async {
+    await _wait();
+    final matches =
+        _catalog
+            .where((item) => item.mediaType == type)
+            .where(_hasPoster)
+            .toList(growable: false)
+          ..sort((a, b) => b.tmdbVoteAverage.compareTo(a.tmdbVoteAverage));
+    return _catalogPage(matches, page);
+  }
+
+  @override
   Future<MediaDetails> getDetails({
     required MediaType type,
     required int tmdbId,
@@ -405,6 +552,28 @@ class MockMediaRepository implements MediaRepository {
     if (latency > Duration.zero) {
       await Future<void>.delayed(latency);
     }
+  }
+
+  static MediaPage _catalogPage(List<MediaItem> matches, int page) {
+    const pageSize = 20;
+    final start = (page - 1) * pageSize;
+    final items = start >= matches.length
+        ? <MediaItem>[]
+        : matches.sublist(start, min(start + pageSize, matches.length));
+    return MediaPage(
+      items: items,
+      page: page,
+      totalPages: (matches.length / pageSize).ceil(),
+      totalResults: matches.length,
+    );
+  }
+
+  static bool _hasPoster(MediaItem item) =>
+      item.posterPath?.trim().isNotEmpty ?? false;
+
+  static DateTime _releaseIn(int days) {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day).add(Duration(days: days));
   }
 
   static MediaItem _movie({

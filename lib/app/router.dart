@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/discover/discover_page.dart';
 import '../features/home/home_page.dart';
 import '../features/library/library_page.dart';
 import '../features/media/media_detail_page.dart';
@@ -72,6 +73,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/discover',
+                name: 'discover',
+                builder: (context, state) => const DiscoverPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/settings',
                 name: 'settings',
                 builder: (context, state) => const SettingsPage(),
@@ -131,6 +141,11 @@ class AppShell extends ConsumerWidget {
       label: 'Cerca',
       icon: Icons.search_rounded,
       selectedIcon: Icons.search_rounded,
+    ),
+    _ShellDestination(
+      label: 'Scopri',
+      icon: Icons.explore_outlined,
+      selectedIcon: Icons.explore_rounded,
     ),
     _ShellDestination(
       label: 'Impostazioni',

@@ -5,8 +5,8 @@
  * Proxy TMDB minimale per Scena.
  *
  * - Inietta il token lato server: la chiave non finisce mai nel bundle web.
- * - Consente solo le rotte TMDB usate dall'app (search, dettagli, generi,
- *   configurazione immagini).
+ * - Consente solo le rotte TMDB usate dall'app (search, scopri, dettagli,
+ *   generi, configurazione immagini).
  * - Abilita CORS per l'app Flutter Web in sviluppo.
  *
  * Non è pensato per essere esposto pubblicamente così com'è: aggiungi
@@ -33,6 +33,8 @@ const REQUEST_TIMEOUT_MS = 12000;
 const ROUTES = [
   /^\/search\/movie\/?$/,
   /^\/search\/tv\/?$/,
+  /^\/discover\/movie\/?$/,
+  /^\/discover\/tv\/?$/,
   /^\/movie\/\d+\/?$/,
   /^\/tv\/\d+\/?$/,
   /^\/genre\/(movie|tv)\/list\/?$/,
@@ -45,6 +47,12 @@ const ALLOWED_QUERY = new Set([
   'language',
   'include_adult',
   'append_to_response',
+  'sort_by',
+  'primary_release_date.gte',
+  'first_air_date.gte',
+  'with_origin_country',
+  'without_genres',
+  'vote_count.gte',
 ]);
 
 const server = http.createServer((request, response) => {

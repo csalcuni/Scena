@@ -4,7 +4,7 @@ import '../../../domain/entities/media_item.dart';
 import '../models/tmdb_models.dart';
 
 abstract final class TmdbMapper {
-  static MediaPage movieSearchPage(TmdbMovieSearchResponse response) {
+  static MediaPage moviePage(TmdbMovieSearchResponse response) {
     return MediaPage(
       items: response.results.map(movieSummary).toList(growable: false),
       page: response.page,
@@ -13,7 +13,7 @@ abstract final class TmdbMapper {
     );
   }
 
-  static MediaPage tvSearchPage(TmdbTvSearchResponse response) {
+  static MediaPage tvPage(TmdbTvSearchResponse response) {
     return MediaPage(
       items: response.results.map(tvSummary).toList(growable: false),
       page: response.page,

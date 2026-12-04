@@ -25,48 +25,108 @@ class TmdbClientOptions {
 
 class TmdbApiClient {
   TmdbApiClient(this.options, {Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: _normalizeBase(options.baseUrl),
-                connectTimeout: options.timeout,
-                receiveTimeout: options.timeout,
-                sendTimeout: options.timeout,
-                headers: const {
-                  'Accept': 'application/json',
-                },
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: _normalizeBase(options.baseUrl),
+              connectTimeout: options.timeout,
+              receiveTimeout: options.timeout,
+              sendTimeout: options.timeout,
+              headers: const {'Accept': 'application/json'},
+            ),
+          );
 
   final TmdbClientOptions options;
   final Dio _dio;
 
   String get language => options.language;
 
-  Future<Map<String, dynamic>> searchMovies(
-    String query, {
+  Future<Map<String, dynamic>> searchMovies(String query, {int page = 1}) {
+    return _get(
+      'search/movie',
+      queryParameters: {'query': query, 'page': page, 'include_adult': false},
+    );
+  }
+
+  Future<Map<String, dynamic>> searchTv(String query, {int page = 1}) {
+    return _get(
+      'search/tv',
+      queryParameters: {'query': query, 'page': page, 'include_adult': false},
+    );
+  }
+
+  Future<Map<String, dynamic>> discoverMovies({
+    required String fromDate,
+    String? originCountries,
     int page = 1,
   }) {
     return _get(
-      'search/movie',
+      'discover/movie',
       queryParameters: {
-        'query': query,
+        'sort_by': 'primary_release_date.asc',
+        'primary_release_date.gte': fromDate,
         'page': page,
         'include_adult': false,
+        if (originCountries != null && originCountries.isNotEmpty)
+          'with_origin_country': originCountries,
       },
     );
   }
 
-  Future<Map<String, dynamic>> searchTv(
-    String query, {
+  Future<Map<String, dynamic>> discoverTv({
+    required String fromDate,
+    String? originCountries,
     int page = 1,
   }) {
     return _get(
-      'search/tv',
+      'discover/tv',
       queryParameters: {
-        'query': query,
+        'sort_by': 'first_air_date.asc',
+        'first_air_date.gte': fromDate,
         'page': page,
         'include_adult': false,
+        if (originCountries != null && originCountries.isNotEmpty)
+          'with_origin_country': originCountries,
+      },
+    );
+  }
+
+  /// Equivalente di `movie/top_rated`, ma con i filtri di mercato che
+  /// l'endpoint dedicato non espone.
+  Future<Map<String, dynamic>> topRatedMovies({
+    String? originCountries,
+    int page = 1,
+  }) {
+    return _get(
+      'discover/movie',
+      queryParameters: {
+        'sort_by': 'vote_average.desc',
+        'vote_count.gte': 200,
+        'without_genres': '99,10755',
+        'page': page,
+        'include_adult': false,
+        if (originCountries != null && originCountries.isNotEmpty)
+          'with_origin_country': originCountries,
+      },
+    );
+  }
+
+  /// Equivalente di `tv/top_rated`, ma con i filtri di mercato che
+  /// l'endpoint dedicato non espone.
+  Future<Map<String, dynamic>> topRatedTv({
+    String? originCountries,
+    int page = 1,
+  }) {
+    return _get(
+      'discover/tv',
+      queryParameters: {
+        'sort_by': 'vote_average.desc',
+        'vote_count.gte': 200,
+        'page': page,
+        'include_adult': false,
+        if (originCountries != null && originCountries.isNotEmpty)
+          'with_origin_country': originCountries,
       },
     );
   }
@@ -79,10 +139,7 @@ class TmdbApiClient {
   }
 
   Future<Map<String, dynamic>> tvDetails(int id) {
-    return _get(
-      'tv/$id',
-      queryParameters: {'append_to_response': 'credits'},
-    );
+    return _get('tv/$id', queryParameters: {'append_to_response': 'credits'});
   }
 
   Future<Map<String, dynamic>> genres(String mediaType) {
@@ -104,10 +161,7 @@ class TmdbApiClient {
 
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        final response = await _dio.get<dynamic>(
-          path,
-          queryParameters: params,
-        );
+        final response = await _dio.get<dynamic>(path, queryParameters: params);
         final data = response.data;
         if (data is Map<String, dynamic>) return data;
         if (data is Map) return Map<String, dynamic>.from(data);
@@ -120,13 +174,13 @@ class TmdbApiClient {
         final status = error.response?.statusCode;
         if (status == 401 || status == 403) {
           throw ApiConfigurationException(
-            message:
-                'TMDB ha rifiutato la chiave. Controlla TMDB_API_KEY o il proxy.',
+            message: 'TMDB ha rifiutato la chiave. Controlla TMDB_API_KEY o il proxy.',
             cause: error,
           );
         }
 
-        final isRetryable = status == 429 ||
+        final isRetryable =
+            status == 429 ||
             (status != null && status >= 500) ||
             error.type == DioExceptionType.connectionError ||
             error.type == DioExceptionType.connectionTimeout ||

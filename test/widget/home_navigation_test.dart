@@ -115,6 +115,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cerca un titolo'), findsOneWidget);
 
+    await tester.tap(find.text('Scopri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nuovi film in uscita'), findsOneWidget);
+
     await tester.tap(find.text('Impostazioni'));
     await tester.pumpAndSettle();
     expect(find.text('Aspetto'), findsOneWidget);
