@@ -128,6 +128,24 @@ void main() {
     expect(find.text('Cosa guardiamo stasera?'), findsOneWidget);
   });
 
+  testWidgets('la bottom navigation usa etichette più compatte', (
+    tester,
+  ) async {
+    useViewport(tester, const Size(390, 844));
+    final harness = await harnessWithLibrary();
+    addTearDown(harness.dispose);
+
+    await pumpScena(tester, harness);
+
+    final context = tester.element(find.byType(NavigationBar));
+    final theme = Theme.of(context);
+    final labelStyle = theme.navigationBarTheme.labelTextStyle?.resolve(
+      const <WidgetState>{},
+    );
+
+    expect(labelStyle?.fontSize, theme.textTheme.labelMedium!.fontSize! - 1);
+  });
+
   testWidgets('la shell espansa usa la navigation rail', (tester) async {
     useViewport(tester, const Size(1280, 900));
     final harness = await harnessWithLibrary();

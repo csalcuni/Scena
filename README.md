@@ -52,9 +52,9 @@ tablet e desktop.
 - **Ricerca TMDB**: film e serie, paginazione, dettaglio con trama, cast, regia e
   metadati; aggiunta alla libreria con lo stato scelto e la lista di
   destinazione (se non ne scegli una, il titolo va in `Da vedere`).
-- **Scopri**: quattro liste orizzontali con i film e le serie in uscita da oggi
-  e le Top 20 per voto TMDB, limitate ai mercati di Stati Uniti, Regno Unito e
-  Italia. I titoli senza copertina vengono esclusi. Ogni lista ha caricamento,
+- **Scopri**: quattro liste orizzontali con i film e le serie in uscita nei
+  prossimi 90 giorni e le Top 20 per voto TMDB, limitate ai mercati di Stati
+  Uniti, Regno Unito e Italia. I titoli senza copertina vengono esclusi. Ogni lista ha caricamento,
   errore e aggiornamento indipendenti.
 - **Scheda titolo**: azioni di libreria, modifica, cambio stato, segna episodio o
   visto, rimozione. Se TMDB non è raggiungibile usa i metadati salvati e lo
@@ -280,6 +280,14 @@ Per una build Android con più JDK installati:
 ```bash
 JAVA_HOME=/percorso/a/jdk-17 flutter build apk --debug
 ```
+
+## Versioning
+
+La versione dell'app è definita da `version:` in `pubspec.yaml` ed è mostrata
+nella sezione Informazioni delle impostazioni. Ogni modifica richiesta
+incrementa di 1 il terzo numero (patch) e di 1 il build number dopo `+`;
+mantieni allineati `pubspec.yaml` e la stringa `Scena x.y.z · MVP locale` in
+`lib/features/settings/settings_page.dart`.
 
 ## Architettura
 

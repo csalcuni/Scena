@@ -224,7 +224,11 @@ abstract final class AppTheme {
         height: 72,
         backgroundColor: scheme.surfaceContainerLow,
         indicatorColor: scheme.primaryContainer,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        // Un punto in meno rispetto a labelMedium: con cinque voci la label
+        // "Impostazioni" deve stare su una sola riga anche sui telefoni.
+        labelTextStyle: WidgetStatePropertyAll(
+          textTheme.labelMedium?.copyWith(fontSize: 11),
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surfaceContainerLow,

@@ -157,7 +157,7 @@ class _DiscoverSection extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: _cardHeight(context),
+          height: _rowHeight(context),
           child: page.when(
             data: (value) => value.items.isEmpty
                 ? Center(
@@ -201,32 +201,9 @@ class _DiscoverRowState extends State<_DiscoverRow> {
   final _controller = ScrollController();
 
   @override
-  void initState() {
-    super.initState();
-    // Il controller notifica solo dopo uno scroll: serve un rebuild iniziale
-    // per sapere se la riga è effettivamente scorrevole.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  void _scrollBy(double delta) {
-    if (!_controller.hasClients) return;
-    final position = _controller.position;
-    final target = (position.pixels + delta)
-        .clamp(position.minScrollExtent, position.maxScrollExtent)
-        .toDouble();
-    _controller.animateTo(
-      target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   @override
@@ -252,77 +229,17 @@ class _DiscoverRowState extends State<_DiscoverRow> {
 
     if (context.isCompact) return list;
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final position = _controller.hasClients ? _controller.position : null;
-        final canScroll = position != null && position.maxScrollExtent > 0;
-        final atStart =
-            position == null || position.pixels <= position.minScrollExtent;
-        final atEnd =
-            position == null || position.pixels >= position.maxScrollExtent;
-
-        return Stack(
-          children: [
-            Positioned.fill(child: list),
-            if (canScroll) ...[
-              Positioned(
-                left: 2,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _ScrollButton(
-                    icon: Icons.chevron_left_rounded,
-                    tooltip: 'Scorri a sinistra',
-                    onPressed: atStart ? null : () => _scrollBy(-width * 2),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 2,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _ScrollButton(
-                    icon: Icons.chevron_right_rounded,
-                    tooltip: 'Scorri a destra',
-                    onPressed: atEnd ? null : () => _scrollBy(width * 2),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ScrollButton extends StatelessWidget {
-  const _ScrollButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface.withValues(alpha: 0.92),
-      shape: const CircleBorder(),
-      elevation: 2,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 20),
-        tooltip: tooltip,
-        padding: EdgeInsets.zero,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+    return Scrollbar(
+      controller: _controller,
+      thumbVisibility: true,
+      trackVisibility: true,
+      interactive: true,
+      thickness: 6,
+      radius: const Radius.circular(3),
+      scrollbarOrientation: ScrollbarOrientation.bottom,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: _discoverScrollbarGap),
+        child: list,
       ),
     );
   }
@@ -459,14 +376,19 @@ class _DiscoverSkeletonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = _cardWidth(context);
     final height = _cardHeight(context);
-    return ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: _itemCount,
-      separatorBuilder: (context, index) => const SizedBox(width: 12),
-      itemBuilder: (context, index) =>
-          _DiscoverSkeletonCard(width: width, height: height),
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: context.isCompact ? 0 : _discoverScrollbarGap,
+      ),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _itemCount,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) =>
+            _DiscoverSkeletonCard(width: width, height: height),
+      ),
     );
   }
 }
@@ -553,6 +475,12 @@ class _SkeletonLine extends StatelessWidget {
 double _cardWidth(BuildContext context) => context.isCompact ? 136 : 152;
 
 double _cardHeight(BuildContext context) => _cardWidth(context) * 1.5 + 78;
+
+/// Spazio riservato sotto le card per non far sovrapporre la scrollbar.
+const double _discoverScrollbarGap = 12;
+
+double _rowHeight(BuildContext context) =>
+    _cardHeight(context) + (context.isCompact ? 0 : _discoverScrollbarGap);
 
 /// Sul Web/desktop Flutter non include il mouse tra i dispositivi di drag:
 /// senza questa configurazione le righe orizzontali non si possono trascinare.

@@ -58,14 +58,16 @@ class TmdbApiClient {
 
   Future<Map<String, dynamic>> discoverMovies({
     required String fromDate,
+    required String toDate,
     String? originCountries,
     int page = 1,
   }) {
     return _get(
       'discover/movie',
       queryParameters: {
-        'sort_by': 'primary_release_date.asc',
+        'sort_by': 'popularity.desc',
         'primary_release_date.gte': fromDate,
+        'primary_release_date.lte': toDate,
         'page': page,
         'include_adult': false,
         if (originCountries != null && originCountries.isNotEmpty)
@@ -76,14 +78,16 @@ class TmdbApiClient {
 
   Future<Map<String, dynamic>> discoverTv({
     required String fromDate,
+    required String toDate,
     String? originCountries,
     int page = 1,
   }) {
     return _get(
       'discover/tv',
       queryParameters: {
-        'sort_by': 'first_air_date.asc',
+        'sort_by': 'popularity.desc',
         'first_air_date.gte': fromDate,
+        'first_air_date.lte': toDate,
         'page': page,
         'include_adult': false,
         if (originCountries != null && originCountries.isNotEmpty)
@@ -102,7 +106,7 @@ class TmdbApiClient {
       'discover/movie',
       queryParameters: {
         'sort_by': 'vote_average.desc',
-        'vote_count.gte': 200,
+        'vote_count.gte': 5000,
         'without_genres': '99,10755',
         'page': page,
         'include_adult': false,
@@ -122,7 +126,7 @@ class TmdbApiClient {
       'discover/tv',
       queryParameters: {
         'sort_by': 'vote_average.desc',
-        'vote_count.gte': 200,
+        'vote_count.gte': 2000,
         'page': page,
         'include_adult': false,
         if (originCountries != null && originCountries.isNotEmpty)

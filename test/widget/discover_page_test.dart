@@ -108,7 +108,7 @@ void main() {
     expect(controller.offset, greaterThan(0));
   });
 
-  testWidgets('su desktop le righe di Scopri hanno i controlli', (
+  testWidgets('su desktop le righe di Scopri usano la scrollbar', (
     tester,
   ) async {
     useViewport(tester, const Size(1280, 900));
@@ -121,14 +121,25 @@ void main() {
     await tester.tap(find.text('Scopri'));
     await tester.pumpAndSettle();
 
+    final scrollbars = tester
+        .widgetList<Scrollbar>(find.byType(Scrollbar))
+        .toList();
+    expect(scrollbars, hasLength(4));
+    expect(
+      scrollbars.every((scrollbar) => scrollbar.thumbVisibility ?? false),
+      isTrue,
+    );
+    expect(find.byTooltip('Scorri a destra'), findsNothing);
+    expect(find.byTooltip('Scorri a sinistra'), findsNothing);
+
     final row = find.byType(ListView).first;
     final controller = tester.widget<ListView>(row).controller!;
-    expect(controller.offset, 0);
+    expect(controller.hasClients, isTrue);
+    expect(controller.position.maxScrollExtent, greaterThan(0));
 
-    await tester.tap(find.byTooltip('Scorri a destra').first);
-    await tester.pumpAndSettle();
-
-    expect(controller.offset, greaterThan(0));
+    final scrollbarRect = tester.getRect(find.byType(Scrollbar).first);
+    final listRect = tester.getRect(row);
+    expect(scrollbarRect.bottom, greaterThan(listRect.bottom));
   });
 
   testWidgets('Scopri resta usabile su viewport desktop', (tester) async {

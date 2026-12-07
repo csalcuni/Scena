@@ -17,16 +17,53 @@ Map<String, dynamic> _movie(int id, {String? poster = '/poster.jpg'}) {
   };
 }
 
+Map<String, dynamic> _movieDetails(int id, {String? poster = '/poster.jpg'}) {
+  return {
+    'id': id,
+    'title': 'Film $id',
+    'original_title': 'Film $id',
+    'poster_path': poster,
+    'release_date': '2026-12-10',
+    'vote_average': 8.0,
+    'genres': <Map<String, dynamic>>[],
+    'credits': {
+      'cast': <Map<String, dynamic>>[],
+      'crew': <Map<String, dynamic>>[],
+    },
+  };
+}
+
 void main() {
   late List<int> requestedPages;
+  late List<int> requestedDetails;
+  late Map<int, String?> detailPosters;
   late TmdbMediaRepository repository;
 
   setUp(() {
     requestedPages = [];
+    requestedDetails = [];
+    detailPosters = {};
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          final detailMatch = RegExp(r'^movie/(\d+)$').firstMatch(options.path);
+          if (detailMatch != null) {
+            final id = int.parse(detailMatch.group(1)!);
+            requestedDetails.add(id);
+            final poster = detailPosters.containsKey(id)
+                ? detailPosters[id]
+                : '/poster.jpg';
+            handler.resolve(
+              Response<Map<String, dynamic>>(
+                requestOptions: options,
+                data: _movieDetails(id, poster: poster),
+                statusCode: 200,
+              ),
+            );
+            return;
+          }
+
           final page = options.queryParameters['page'] as int? ?? 1;
           requestedPages.add(page);
           final results = switch (page) {
@@ -75,6 +112,21 @@ void main() {
       isTrue,
     );
     expect(requestedPages, [1]);
+    expect(requestedDetails, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  test('i nuovi film escludono chi non ha copertina nel dettaglio', () async {
+    detailPosters[1] = null;
+    detailPosters[2] = null;
+
+    final page = await repository.newReleases(
+      type: MediaType.movie,
+      from: DateTime(2026, 12, 4),
+    );
+
+    expect(page.items, hasLength(8));
+    expect(page.items.map((item) => item.tmdbId), isNot(contains(1)));
+    expect(page.items.map((item) => item.tmdbId), isNot(contains(2)));
   });
 
   test('la Top 20 legge più pagine finché non ha 20 copertine', () async {

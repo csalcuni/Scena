@@ -14,9 +14,17 @@ class TmdbMediaRepository implements MediaRepository {
   /// Mercati ammessi nelle liste di Scopri: Stati Uniti, Regno Unito e Italia.
   static const _originCountries = 'US|GB|IT';
 
+  /// Finestra temporale delle uscite mostrate in Scopri: da oggi ai prossimi
+  /// 90 giorni.
+  static const _newReleasesWindowDays = 90;
+
   /// Numero massimo di pagine TMDB lette per completare una Top 20 dopo aver
   /// scartato i titoli senza copertina.
   static const _maxTopRatedPages = 5;
+
+  /// Le verifiche dei dettagli procedono a piccoli gruppi per non sommergere
+  /// TMDB con decine di richieste contemporanee.
+  static const _posterCheckBatchSize = 5;
 
   final TmdbApiClient client;
   final TmdbCacheStore cache;
@@ -47,23 +55,42 @@ class TmdbMediaRepository implements MediaRepository {
     int page = 1,
   }) async {
     final fromDate = _formatDate(from);
+    final toDate = _formatDate(
+      from.add(const Duration(days: _newReleasesWindowDays)),
+    );
     final key =
-        'new_releases:${type.value}:$_language:$_originCountries:$fromDate:$page';
+        'new_releases:${type.value}:$_language:$_originCountries:'
+        '$fromDate:$toDate:$page';
     final data = await _withCache(
       key,
       () => type == MediaType.movie
           ? client.discoverMovies(
               fromDate: fromDate,
+              toDate: toDate,
               originCountries: _originCountries,
               page: page,
             )
           : client.discoverTv(
               fromDate: fromDate,
+              toDate: toDate,
               originCountries: _originCountries,
               page: page,
             ),
     );
-    return _withPoster(_parsePage(type, data));
+    final parsed = _parsePage(type, data);
+    final withPoster = parsed.items.where(_hasPoster).toList(growable: false);
+    // Con dati dalla cache offline non tentiamo le verifiche dei dettagli:
+    // fallirebbero tutte e rallenterebbero solo la schermata.
+    final items = parsed.isFromCache
+        ? withPoster
+        : await _filterByDetailPoster(withPoster);
+    return MediaPage(
+      items: items,
+      page: parsed.page,
+      totalPages: parsed.totalPages,
+      totalResults: parsed.totalResults,
+      isFromCache: parsed.isFromCache,
+    );
   }
 
   @override
@@ -76,8 +103,10 @@ class TmdbMediaRepository implements MediaRepository {
     final lastPage = page + _maxTopRatedPages - 1;
 
     while (currentPage <= lastPage && items.length < 20) {
+      // `v2` invalida le classifiche salvate con la vecchia soglia
+      // `vote_count.gte=200`.
       final key =
-          'top_rated:${type.value}:$_language:$_originCountries:$currentPage';
+          'top_rated:v2:${type.value}:$_language:$_originCountries:$currentPage';
       final data = await _withCache(
         key,
         () => type == MediaType.movie
@@ -183,16 +212,37 @@ class TmdbMediaRepository implements MediaRepository {
     }
   }
 
-  MediaPage _withPoster(MediaPage page) {
-    final items = page.items.where(_hasPoster).toList(growable: false);
-    if (items.length == page.items.length) return page;
-    return MediaPage(
-      items: items,
-      page: page.page,
-      totalPages: page.totalPages,
-      totalResults: page.totalResults,
-      isFromCache: page.isFromCache,
-    );
+  /// I risultati di `discover` possono esporre una copertina che il dettaglio
+  /// TMDB non ha (tipico dei titoli non ancora usciti). Verifichiamo i dettagli
+  /// così da non mostrare in lista titoli che poi aprirebbero senza locandina.
+  Future<List<MediaItem>> _filterByDetailPoster(List<MediaItem> items) async {
+    if (items.isEmpty) return items;
+    final kept = <MediaItem>[];
+    for (var start = 0; start < items.length; start += _posterCheckBatchSize) {
+      final end = start + _posterCheckBatchSize > items.length
+          ? items.length
+          : start + _posterCheckBatchSize;
+      final batch = items.sublist(start, end);
+      final hasPoster = await Future.wait(batch.map(_detailHasPoster));
+      for (var index = 0; index < batch.length; index++) {
+        if (hasPoster[index]) kept.add(batch[index]);
+      }
+    }
+    return kept;
+  }
+
+  Future<bool> _detailHasPoster(MediaItem item) async {
+    try {
+      final details = await getDetails(
+        type: item.mediaType,
+        tmdbId: item.tmdbId,
+      );
+      return _hasPoster(details.media);
+    } on Object {
+      // Se i dettagli non sono raggiungibili non escludiamo il titolo: la
+      // copertina della lista resta comunque valida.
+      return true;
+    }
   }
 
   static bool _hasPoster(MediaItem item) =>

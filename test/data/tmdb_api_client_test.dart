@@ -33,29 +33,42 @@ void main() {
     );
   });
 
-  test('i nuovi film usano la data odierna e i mercati ammessi', () async {
-    await client.discoverMovies(
-      fromDate: '2026-12-04',
-      originCountries: 'US|GB|IT',
-    );
+  test(
+    'i nuovi film usano la finestra di 90 giorni e i mercati ammessi',
+    () async {
+      await client.discoverMovies(
+        fromDate: '2026-12-04',
+        toDate: '2027-03-04',
+        originCountries: 'US|GB|IT',
+      );
 
-    expect(captured!.path, 'discover/movie');
-    expect(captured!.queryParameters['primary_release_date.gte'], '2026-12-04');
-    expect(captured!.queryParameters['sort_by'], 'primary_release_date.asc');
-    expect(captured!.queryParameters['with_origin_country'], 'US|GB|IT');
-    expect(captured!.queryParameters['language'], 'it-IT');
-    expect(captured!.queryParameters.containsKey('region'), isFalse);
-  });
+      expect(captured!.path, 'discover/movie');
+      expect(
+        captured!.queryParameters['primary_release_date.gte'],
+        '2026-12-04',
+      );
+      expect(
+        captured!.queryParameters['primary_release_date.lte'],
+        '2027-03-04',
+      );
+      expect(captured!.queryParameters['sort_by'], 'popularity.desc');
+      expect(captured!.queryParameters['with_origin_country'], 'US|GB|IT');
+      expect(captured!.queryParameters['language'], 'it-IT');
+      expect(captured!.queryParameters.containsKey('region'), isFalse);
+    },
+  );
 
   test('le nuove serie usano first_air_date e i mercati ammessi', () async {
     await client.discoverTv(
       fromDate: '2026-12-04',
+      toDate: '2027-03-04',
       originCountries: 'US|GB|IT',
     );
 
     expect(captured!.path, 'discover/tv');
     expect(captured!.queryParameters['first_air_date.gte'], '2026-12-04');
-    expect(captured!.queryParameters['sort_by'], 'first_air_date.asc');
+    expect(captured!.queryParameters['first_air_date.lte'], '2027-03-04');
+    expect(captured!.queryParameters['sort_by'], 'popularity.desc');
     expect(captured!.queryParameters['with_origin_country'], 'US|GB|IT');
     expect(captured!.queryParameters.containsKey('region'), isFalse);
   });
@@ -64,7 +77,7 @@ void main() {
     await client.topRatedMovies(originCountries: 'US|GB|IT');
     expect(captured!.path, 'discover/movie');
     expect(captured!.queryParameters['sort_by'], 'vote_average.desc');
-    expect(captured!.queryParameters['vote_count.gte'], 200);
+    expect(captured!.queryParameters['vote_count.gte'], 5000);
     expect(captured!.queryParameters['without_genres'], '99,10755');
     expect(captured!.queryParameters['with_origin_country'], 'US|GB|IT');
     expect(captured!.queryParameters['page'], 1);
@@ -72,7 +85,7 @@ void main() {
     await client.topRatedTv(originCountries: 'US|GB|IT');
     expect(captured!.path, 'discover/tv');
     expect(captured!.queryParameters['sort_by'], 'vote_average.desc');
-    expect(captured!.queryParameters['vote_count.gte'], 200);
+    expect(captured!.queryParameters['vote_count.gte'], 2000);
     expect(captured!.queryParameters['with_origin_country'], 'US|GB|IT');
     expect(captured!.queryParameters['page'], 1);
   });
