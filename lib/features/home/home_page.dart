@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/data_refresh.dart';
 import '../../app/providers.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
@@ -43,38 +44,42 @@ class HomePage extends ConsumerWidget {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: context.pagePadding,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: Breakpoints.contentMaxWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _EveningHero(),
-                  const SizedBox(height: 28),
-                  library.when(
-                    data: (items) => _RecommendationsSection(
-                      result: result,
-                      libraryEmpty: items.isEmpty,
+        child: RefreshIndicator(
+          onRefresh: () => refreshSharedData(ref),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: context.pagePadding,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: Breakpoints.contentMaxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _EveningHero(),
+                    const SizedBox(height: 28),
+                    library.when(
+                      data: (items) => _RecommendationsSection(
+                        result: result,
+                        libraryEmpty: items.isEmpty,
+                      ),
+                      loading: () => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (error, stackTrace) => ErrorView(
+                        title: 'Non riesco a leggere la libreria',
+                        message: userMessageFor(error),
+                        onRetry: () => ref.invalidate(libraryProvider),
+                      ),
                     ),
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    error: (error, stackTrace) => ErrorView(
-                      title: 'Non riesco a leggere la libreria',
-                      message: userMessageFor(error),
-                      onRetry: () => ref.invalidate(libraryProvider),
-                    ),
-                  ),
-                  const _ResumeSection(),
-                  const SizedBox(height: 32),
-                  _FooterNote(dataMode: AppConfig.dataModeLabel),
-                  const SizedBox(height: 16),
-                ],
+                    const _ResumeSection(),
+                    const SizedBox(height: 32),
+                    _FooterNote(dataMode: AppConfig.dataModeLabel),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
           ),

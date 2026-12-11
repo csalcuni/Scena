@@ -4,7 +4,7 @@ import '../entities/library_entry.dart';
 /// Un insieme vuoto significa "tutte le liste".
 List<LibraryEntryWithMedia> entriesInLists(
   List<LibraryEntryWithMedia> library,
-  Set<int> listIds,
+  Set<String> listIds,
 ) {
   if (listIds.isEmpty) return library;
   return library

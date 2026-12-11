@@ -177,6 +177,11 @@ class TmdbApiClient {
       } on DioException catch (error) {
         final status = error.response?.statusCode;
         if (status == 401 || status == 403) {
+          // Con il backend Scena un 401 significa sessione scaduta. Con TMDB
+          // diretto (o il vecchio proxy) significa chiave rifiutata.
+          if (options.usesProxy && status == 401) {
+            throw UnauthorizedException(cause: error);
+          }
           throw ApiConfigurationException(
             message: 'TMDB ha rifiutato la chiave. Controlla TMDB_API_KEY o il proxy.',
             cause: error,

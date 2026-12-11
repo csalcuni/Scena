@@ -35,7 +35,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   late MediaType _type;
   Timer? _debounce;
   final Set<String> _busyKeys = {};
-  int? _targetListId;
+  String? _targetListId;
 
   @override
   void initState() {

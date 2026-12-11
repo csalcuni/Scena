@@ -24,7 +24,7 @@ class EveningRequest {
   final bool subtitlesAccepted;
 
   /// Liste da cui scegliere le proposte. Vuoto significa tutte le liste.
-  final Set<int> listIds;
+  final Set<String> listIds;
 
   bool get unlimited => availableMinutes == null;
 
@@ -41,7 +41,7 @@ class EveningRequest {
     bool? noRomance,
     bool? familyOnly,
     bool? subtitlesAccepted,
-    Set<int>? listIds,
+    Set<String>? listIds,
   }) {
     return EveningRequest(
       availableMinutes: clearAvailableMinutes

@@ -11,8 +11,8 @@ class ViewingEvent {
     this.note,
   });
 
-  final int? id;
-  final int libraryEntryId;
+  final String? id;
+  final String libraryEntryId;
   final ViewingEventType eventType;
   final int? season;
   final int? episode;

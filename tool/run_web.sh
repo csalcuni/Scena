@@ -9,8 +9,12 @@
 #
 # Uso:
 #   tool/run_web.sh                                        # demo (mock)
+#   tool/run_web.sh --dart-define=SCENA_API_BASE_URL=http://localhost:8788
 #   tool/run_web.sh --dart-define=TMDB_PROXY_BASE_URL=http://localhost:8787
 #   SCENA_WEB_PORT=9000 tool/run_web.sh                    # porta alternativa
+#
+# Con SCENA_API_BASE_URL l'app usa il backend condiviso e mostra il login; il
+# database Drift in IndexedDB resta solo come modalità transitoria.
 #
 # Gli argomenti aggiuntivi vengono passati a `flutter run`.
 set -euo pipefail

@@ -41,16 +41,14 @@ void main() {
   }
 
   late FakeLibraryRepository library;
-  late FakeViewingEventRepository events;
 
   setUp(() {
     library = FakeLibraryRepository(now: now);
-    events = FakeViewingEventRepository();
   });
 
   group('AddToLibrary', () {
     test('aggiunge un film con lo stato richiesto e senza eventi', () async {
-      final addToLibrary = AddToLibrary(library, events);
+      final addToLibrary = AddToLibrary(library);
 
       final result = await addToLibrary(
         movie(id: 10, title: 'Il film'),
@@ -62,11 +60,11 @@ void main() {
       expect(result.entry.currentSeason, isNull);
       expect(result.entry.currentEpisode, isNull);
       expect(await library.getAll(), hasLength(1));
-      expect(events.events, isEmpty);
+      expect(library.events, isEmpty);
     });
 
     test('registra un evento quando si parte da In corso', () async {
-      final addToLibrary = AddToLibrary(library, events);
+      final addToLibrary = AddToLibrary(library);
 
       await addToLibrary(
         series(id: 20),
@@ -74,13 +72,13 @@ void main() {
         now: now,
       );
 
-      expect(events.events, hasLength(1));
-      expect(events.events.single.eventType, ViewingEventType.started);
-      expect(events.events.single.occurredAt, now);
+      expect(library.events, hasLength(1));
+      expect(library.events.single.eventType, ViewingEventType.started);
+      expect(library.events.single.occurredAt, now);
     });
 
     test('non duplica un titolo già presente e conserva il suo stato', () async {
-      final addToLibrary = AddToLibrary(library, events);
+      final addToLibrary = AddToLibrary(library);
       final first = await addToLibrary(
         series(id: 21),
         status: LibraryStatus.inProgress,
@@ -98,7 +96,7 @@ void main() {
       expect(second.entry.currentSeason, 1);
       expect(second.entry.currentEpisode, 1);
       expect(await library.getAll(), hasLength(1));
-      expect(events.events, hasLength(1));
+      expect(library.events, hasLength(1));
     });
   });
 
@@ -118,7 +116,7 @@ void main() {
     }
 
     test('passare a In corso inizializza la prima puntata di una serie', () async {
-      final changeStatus = ChangeLibraryStatus(library, events);
+      final changeStatus = ChangeLibraryStatus(library);
       final item = await seeded(media: series(id: 5));
 
       final updated = await changeStatus(
@@ -131,13 +129,13 @@ void main() {
       expect(updated.currentSeason, 1);
       expect(updated.currentEpisode, 1);
       expect(updated.lastActivityAt, now);
-      expect(events.events.single.eventType, ViewingEventType.started);
-      expect(events.events.single.season, isNull);
-      expect(events.events.single.episode, isNull);
+      expect(library.events.single.eventType, ViewingEventType.started);
+      expect(library.events.single.season, 1);
+      expect(library.events.single.episode, 1);
     });
 
     test('riprendere una serie in pausa registra il resume', () async {
-      final changeStatus = ChangeLibraryStatus(library, events);
+      final changeStatus = ChangeLibraryStatus(library);
       final item = await seeded(
         media: series(id: 6),
         status: LibraryStatus.paused,
@@ -153,13 +151,13 @@ void main() {
 
       expect(updated.currentSeason, 2);
       expect(updated.currentEpisode, 4);
-      expect(events.events.single.eventType, ViewingEventType.resumed);
-      expect(events.events.single.season, 2);
-      expect(events.events.single.episode, 4);
+      expect(library.events.single.eventType, ViewingEventType.resumed);
+      expect(library.events.single.season, 2);
+      expect(library.events.single.episode, 4);
     });
 
     test('completato e abbandonato producono eventi dedicati', () async {
-      final changeStatus = ChangeLibraryStatus(library, events);
+      final changeStatus = ChangeLibraryStatus(library);
       final item = await seeded();
 
       await changeStatus(item, LibraryStatus.completed, now: now);
@@ -167,7 +165,7 @@ void main() {
       await changeStatus(item, LibraryStatus.paused, now: now);
 
       expect(
-        events.events.map((event) => event.eventType),
+        library.events.map((event) => event.eventType),
         [
           ViewingEventType.completed,
           ViewingEventType.abandoned,
@@ -239,7 +237,7 @@ void main() {
         currentSeason: 2,
         currentEpisode: 5,
       );
-      final markEpisode = MarkEpisodeWatched(library, events);
+      final markEpisode = MarkEpisodeWatched(library);
 
       final updated = await markEpisode(item, now: now);
 
@@ -247,9 +245,9 @@ void main() {
       expect(updated.entry.currentSeason, 2);
       expect(updated.entry.currentEpisode, 6);
       expect(updated.entry.lastActivityAt, now);
-      expect(events.events.single.eventType, ViewingEventType.episodeWatched);
-      expect(events.events.single.season, 2);
-      expect(events.events.single.episode, 5);
+      expect(library.events.last.eventType, ViewingEventType.episodeWatched);
+      expect(library.events.last.season, 2);
+      expect(library.events.last.episode, 5);
     });
 
     test('parte da S1E1 quando la serie non ha puntate impostate', () async {
@@ -257,13 +255,13 @@ void main() {
         media: series(id: 10),
         status: LibraryStatus.toWatch,
       );
-      final markEpisode = MarkEpisodeWatched(library, events);
+      final markEpisode = MarkEpisodeWatched(library);
 
       final updated = await markEpisode(item, now: now);
 
       expect(updated.entry.currentSeason, 1);
       expect(updated.entry.currentEpisode, 2);
-      expect(events.events.single.episode, 1);
+      expect(library.events.single.episode, 1);
     });
 
     test('rifiuta i film', () async {
@@ -271,7 +269,7 @@ void main() {
         media: movie(id: 11),
         status: LibraryStatus.toWatch,
       );
-      final markEpisode = MarkEpisodeWatched(library, events);
+      final markEpisode = MarkEpisodeWatched(library);
 
       expect(
         () => markEpisode(item, now: now),
@@ -286,12 +284,12 @@ void main() {
         media: movie(id: 12),
         status: LibraryStatus.inProgress,
       );
-      final markWatched = MarkWatched(library, events);
+      final markWatched = MarkWatched(library);
 
       final updated = await markWatched(item, now: now);
 
       expect(updated.status, LibraryStatus.completed);
-      expect(events.events.single.eventType, ViewingEventType.completed);
+      expect(library.events.last.eventType, ViewingEventType.completed);
     });
 
     test('una serie avanza l’episodio invece di chiudersi', () async {
@@ -301,19 +299,19 @@ void main() {
         currentSeason: 1,
         currentEpisode: 2,
       );
-      final markWatched = MarkWatched(library, events);
+      final markWatched = MarkWatched(library);
 
       final updated = await markWatched(item, now: now);
 
       expect(updated.status, LibraryStatus.inProgress);
       expect(updated.currentEpisode, 3);
-      expect(events.events.single.eventType, ViewingEventType.episodeWatched);
+      expect(library.events.last.eventType, ViewingEventType.episodeWatched);
     });
   });
 
   test('nextEpisodeLabel formatta stagione e episodio', () {
     final entry = LibraryEntry(
-      id: 1,
+      id: '1',
       mediaItemId: 1,
       status: LibraryStatus.inProgress,
       currentSeason: 2,
@@ -333,6 +331,7 @@ class FakeLibraryRepository implements LibraryRepository {
   final DateTime now;
   final List<LibraryEntryWithMedia> _items = [];
   final List<StreamController<List<LibraryEntryWithMedia>>> _controllers = [];
+  final List<ViewingEvent> events = [];
   var _nextId = 1;
 
   List<LibraryEntryWithMedia> get items => List.unmodifiable(_items);
@@ -350,7 +349,7 @@ class FakeLibraryRepository implements LibraryRepository {
     required LibraryStatus status,
     int? currentSeason,
     int? currentEpisode,
-    Set<int> listIds = const {},
+    Set<String> listIds = const {},
   }) async {
     final existing = await findByMedia(
       type: media.mediaType,
@@ -358,7 +357,7 @@ class FakeLibraryRepository implements LibraryRepository {
     );
     if (existing != null) return existing;
 
-    final id = _nextId++;
+    final id = 'entry-${_nextId++}';
     final entry = LibraryEntry(
       id: id,
       mediaItemId: media.tmdbId,
@@ -375,18 +374,113 @@ class FakeLibraryRepository implements LibraryRepository {
       media: media.copyWith(localId: media.tmdbId),
     );
     _items.add(item);
+    if (status == LibraryStatus.inProgress) {
+      final isTv = media.mediaType == MediaType.tv;
+      events.add(
+        ViewingEvent(
+          libraryEntryId: id,
+          eventType: ViewingEventType.started,
+          season: isTv ? currentSeason ?? 1 : null,
+          episode: isTv ? currentEpisode ?? 1 : null,
+          occurredAt: now,
+        ),
+      );
+    }
     _notify();
     return item;
   }
 
   @override
-  Future<void> deleteEntry(int id) async {
+  Future<LibraryEntry> changeStatus({
+    required String entryId,
+    required LibraryStatus status,
+    String? note,
+  }) async {
+    final index = _items.indexWhere((item) => item.entry.id == entryId);
+    if (index < 0) throw StateError('Voce non trovata: $entryId');
+    final item = _items[index];
+    final isTv = item.media.mediaType == MediaType.tv;
+    final previous = item.entry.status;
+    final season = isTv ? (item.entry.currentSeason ?? 1) : item.entry.currentSeason;
+    final episode =
+        isTv ? (item.entry.currentEpisode ?? 1) : item.entry.currentEpisode;
+    final updated = item.entry.copyWith(
+      status: status,
+      currentSeason: season,
+      currentEpisode: episode,
+      personalNote: note,
+      lastActivityAt: now,
+      updatedAt: now,
+    );
+    _items[index] = item.copyWith(entry: updated);
+
+    final eventType = switch (status) {
+      LibraryStatus.inProgress =>
+        previous == LibraryStatus.paused
+            ? ViewingEventType.resumed
+            : ViewingEventType.started,
+      LibraryStatus.paused => ViewingEventType.paused,
+      LibraryStatus.completed => ViewingEventType.completed,
+      LibraryStatus.abandoned => ViewingEventType.abandoned,
+      LibraryStatus.toWatch => null,
+    };
+    if (eventType != null) {
+      events.add(
+        ViewingEvent(
+          libraryEntryId: entryId,
+          eventType: eventType,
+          season: isTv ? season : null,
+          episode: isTv ? episode : null,
+          occurredAt: now,
+          note: note,
+        ),
+      );
+    }
+    _notify();
+    return updated;
+  }
+
+  @override
+  Future<LibraryEntry> markProgress({
+    required String entryId,
+    required int season,
+    required int episode,
+  }) async {
+    final index = _items.indexWhere((item) => item.entry.id == entryId);
+    if (index < 0) throw StateError('Voce non trovata: $entryId');
+    final item = _items[index];
+    if (item.media.mediaType != MediaType.tv) {
+      throw ArgumentError('Solo le serie hanno episodi.');
+    }
+    final updated = item.entry.copyWith(
+      status: LibraryStatus.inProgress,
+      currentSeason: season,
+      currentEpisode: episode + 1,
+      lastActivityAt: now,
+      updatedAt: now,
+    );
+    _items[index] = item.copyWith(entry: updated);
+    events.add(
+      ViewingEvent(
+        libraryEntryId: entryId,
+        eventType: ViewingEventType.episodeWatched,
+        season: season,
+        episode: episode,
+        occurredAt: now,
+      ),
+    );
+    _notify();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteEntry(String id) async {
     _items.removeWhere((item) => item.entry.id == id);
     _notify();
   }
 
   @override
-  Future<LibraryEntryWithMedia?> findById(int id) async {
+  Future<LibraryEntryWithMedia?> findById(String id) async {
     for (final item in _items) {
       if (item.entry.id == id) return item;
     }
@@ -430,30 +524,5 @@ class FakeLibraryRepository implements LibraryRepository {
       return controller.close();
     };
     return controller.stream;
-  }
-}
-
-class FakeViewingEventRepository implements ViewingEventRepository {
-  final List<ViewingEvent> events = [];
-
-  @override
-  Future<void> add(ViewingEvent event) async {
-    events.add(event);
-  }
-
-  @override
-  Future<List<ViewingEvent>> forEntry(int libraryEntryId) async {
-    return events
-        .where((event) => event.libraryEntryId == libraryEntryId)
-        .toList(growable: false);
-  }
-
-  @override
-  Stream<List<ViewingEvent>> watchForEntry(int libraryEntryId) {
-    return Stream.value(
-      events
-          .where((event) => event.libraryEntryId == libraryEntryId)
-          .toList(growable: false),
-    );
   }
 }

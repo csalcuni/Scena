@@ -9,7 +9,7 @@ abstract interface class LibraryRepository {
 
   Future<List<LibraryEntryWithMedia>> getAll();
 
-  Future<LibraryEntryWithMedia?> findById(int id);
+  Future<LibraryEntryWithMedia?> findById(String id);
 
   Future<LibraryEntryWithMedia?> findByMedia({
     required MediaType type,
@@ -24,20 +24,37 @@ abstract interface class LibraryRepository {
     required LibraryStatus status,
     int? currentSeason,
     int? currentEpisode,
-    Set<int> listIds = const {},
+    Set<String> listIds = const {},
   });
 
+  /// Salva i dati "puri" della voce: voto, nota, tag e progresso corrente.
+  /// Lo stato non passa di qui: usa [changeStatus], così la storia di visione
+  /// non perde l'evento corrispondente.
   Future<LibraryEntry> saveEntry(LibraryEntry entry);
 
-  Future<void> deleteEntry(int id);
+  /// Cambia lo stato e registra l'evento di visione nella stessa operazione.
+  Future<LibraryEntry> changeStatus({
+    required String entryId,
+    required LibraryStatus status,
+    String? note,
+  });
+
+  /// Segna come visto l'episodio indicato e avanza al successivo.
+  Future<LibraryEntry> markProgress({
+    required String entryId,
+    required int season,
+    required int episode,
+  });
+
+  Future<void> deleteEntry(String id);
 }
 
 abstract interface class ViewingEventRepository {
   Future<void> add(ViewingEvent event);
 
-  Future<List<ViewingEvent>> forEntry(int libraryEntryId);
+  Future<List<ViewingEvent>> forEntry(String libraryEntryId);
 
-  Stream<List<ViewingEvent>> watchForEntry(int libraryEntryId);
+  Stream<List<ViewingEvent>> watchForEntry(String libraryEntryId);
 }
 
 abstract interface class DismissedSuggestionRepository {

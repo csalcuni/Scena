@@ -6,7 +6,7 @@ import 'media_item.dart';
 class LibraryEntry {
   const LibraryEntry({
     required this.id,
-    required this.mediaItemId,
+    this.mediaItemId,
     required this.status,
     this.personalRating,
     this.personalNote,
@@ -19,8 +19,11 @@ class LibraryEntry {
     required this.updatedAt,
   });
 
-  final int id;
-  final int mediaItemId;
+  final String id;
+
+  /// Id locale del media, usato solo dal vecchio archivio Drift. Con il
+  /// backend il catalogo ha id propri e questo campo resta `null`.
+  final int? mediaItemId;
   final LibraryStatus status;
   final int? personalRating;
   final String? personalNote;
@@ -28,7 +31,7 @@ class LibraryEntry {
 
   /// Liste personali a cui appartiene il titolo. Un titolo può stare in più
   /// liste; l'insieme vuoto indica dati non ancora caricati.
-  final Set<int> listIds;
+  final Set<String> listIds;
 
   /// Per le serie indica il prossimo episodio da guardare (non l'ultimo visto).
   final int? currentSeason;
@@ -44,7 +47,7 @@ class LibraryEntry {
   }
 
   LibraryEntry copyWith({
-    int? id,
+    String? id,
     int? mediaItemId,
     LibraryStatus? status,
     int? personalRating,
@@ -52,7 +55,7 @@ class LibraryEntry {
     String? personalNote,
     bool clearNote = false,
     List<String>? tags,
-    Set<int>? listIds,
+    Set<String>? listIds,
     int? currentSeason,
     int? currentEpisode,
     DateTime? lastActivityAt,

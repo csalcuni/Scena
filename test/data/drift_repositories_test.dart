@@ -333,11 +333,11 @@ void main() {
     test('filtra per voce e ordina dal più recente', () async {
       final first = await library.addMedia(
         media: movie(id: 20),
-        status: LibraryStatus.inProgress,
+        status: LibraryStatus.toWatch,
       );
       final second = await library.addMedia(
         media: series(id: 21),
-        status: LibraryStatus.inProgress,
+        status: LibraryStatus.toWatch,
       );
       await events.add(
         ViewingEvent(
@@ -455,7 +455,7 @@ void main() {
       final summary = await backup.importJson(json);
       expect(summary.mediaCount, 2);
       expect(summary.entryCount, 2);
-      expect(summary.eventCount, 1);
+      expect(summary.eventCount, 2);
       expect(summary.dismissedCount, 1);
       expect(summary.listCount, 2);
 
@@ -477,7 +477,7 @@ void main() {
       final serie = restored.firstWhere((item) => item.media.title == 'Serie in corso');
       expect(serie.entry.currentSeason, 2);
       expect(serie.entry.currentEpisode, 3);
-      expect(await events.forEntry(serie.entry.id), hasLength(1));
+      expect(await events.forEntry(serie.entry.id), hasLength(2));
 
       final restoredPreferences = await preferences.getPreferences();
       expect(restoredPreferences.onboardingCompleted, isTrue);

@@ -7,7 +7,14 @@ import '../data/local/repositories/drift_cache_store.dart';
 import '../data/local/repositories/drift_library_list_repository.dart';
 import '../data/local/repositories/drift_library_repository.dart';
 import '../data/local/repositories/drift_preferences_repository.dart';
+import '../data/remote/api_backup_repository.dart';
+import '../data/remote/api_client.dart';
+import '../data/remote/api_dismissed_repository.dart';
+import '../data/remote/api_library_list_repository.dart';
+import '../data/remote/api_library_repository.dart';
+import '../data/remote/api_preferences_repository.dart';
 import '../data/tmdb/datasources/tmdb_api_client.dart';
+import '../data/tmdb/datasources/tmdb_cache_store.dart';
 import '../data/tmdb/repositories/mock_media_repository.dart';
 import '../data/tmdb/repositories/tmdb_media_repository.dart';
 import '../domain/entities/dismissed_suggestion.dart';
@@ -26,6 +33,8 @@ import '../domain/usecases/library_scope.dart';
 import '../domain/usecases/library_usecases.dart';
 import '../domain/usecases/recommendation_engine.dart';
 import '../domain/usecases/surprise_picker.dart';
+import 'reactive_repositories.dart';
+import 'session.dart';
 
 /// Radice del grafo degli oggetti. Nei test viene sostituita con un database
 /// in memoria tramite `overrideWithValue`.
@@ -35,40 +44,123 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return database;
 });
 
+/// Client verso il backend condiviso. Viene istanziato solo quando
+/// `SCENA_API_BASE_URL` è configurata.
+final apiClientProvider = Provider<ScenaApiClient>((ref) {
+  return ScenaApiClient(baseUrl: AppConfig.apiBaseUrl);
+});
+
+/// Dati condivisi che il backend non aggiorna da solo: dopo una scrittura va
+/// chiesto alla UI di ricaricarli.
+enum SharedDataDomain { library, lists }
+
+/// Contatore per dominio: i provider che leggono i dati condivisi lo osservano
+/// e si ricostruiscono quando il repository remoto scrive.
+///
+/// Serve perché invalidare un provider che dipende da te è una dipendenza
+/// circolare per Riverpod (la segnala in debug). Incrementare un contatore
+/// separato ottiene lo stesso effetto restando aciclico.
+class DataRevision extends Notifier<int> {
+  DataRevision(this.domain);
+
+  final SharedDataDomain domain;
+
+  @override
+  int build() => 0;
+
+  void bump() {
+    if (ref.mounted) state = state + 1;
+  }
+}
+
+final dataRevisionProvider =
+    NotifierProvider.family<DataRevision, int, SharedDataDomain>(
+  DataRevision.new,
+);
+
+/// Dopo una scrittura i dati condivisi vanno ricaricati: il backend non ha
+/// stream. Incrementiamo i contatori invece di chiamare `invalidate`, perché
+/// invalidare un provider che dipende da te è una dipendenza circolare e
+/// Riverpod la blocca in debug.
+void refreshSharedDataAfterWrite(Ref ref) {
+  if (!ref.mounted) return;
+  ref.read(dataRevisionProvider(SharedDataDomain.library).notifier).bump();
+  ref.read(dataRevisionProvider(SharedDataDomain.lists).notifier).bump();
+}
+
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ReactiveLibraryRepository(
+      ApiLibraryRepository(ref.watch(apiClientProvider)),
+      () => refreshSharedDataAfterWrite(ref),
+    );
+  }
   return DriftLibraryRepository(ref.watch(databaseProvider));
 });
 
 final libraryListRepositoryProvider = Provider<LibraryListRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ReactiveLibraryListRepository(
+      ApiLibraryListRepository(ref.watch(apiClientProvider)),
+      () => refreshSharedDataAfterWrite(ref),
+    );
+  }
   return DriftLibraryListRepository(ref.watch(databaseProvider));
 });
 
 final libraryListsProvider = StreamProvider<List<LibraryList>>((ref) async* {
+  ref.watch(dataRevisionProvider(SharedDataDomain.lists));
   final repository = ref.watch(libraryListRepositoryProvider);
   await repository.ensureDefault();
   yield* repository.watchAll();
 });
 
 final viewingEventRepositoryProvider = Provider<ViewingEventRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ApiViewingEventRepository(ref.watch(apiClientProvider));
+  }
   return DriftViewingEventRepository(ref.watch(databaseProvider));
 });
 
 final dismissedSuggestionsRepositoryProvider =
     Provider<DismissedSuggestionRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ApiDismissedSuggestionRepository(ref.watch(apiClientProvider));
+  }
   return DriftDismissedSuggestionRepository(ref.watch(databaseProvider));
 });
 
 final preferencesRepositoryProvider = Provider<PreferencesRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ApiPreferencesRepository(ref.watch(apiClientProvider));
+  }
   return DriftPreferencesRepository(ref.watch(databaseProvider));
 });
 
 final backupRepositoryProvider = Provider<BackupRepository>((ref) {
+  if (AppConfig.usesApi) {
+    return ApiBackupRepository(ref.watch(apiClientProvider));
+  }
   return DriftBackupRepository(ref.watch(databaseProvider));
 });
 
 final mediaRepositoryProvider = Provider<MediaRepository>((ref) {
   if (AppConfig.useMockTmdb) {
     return MockMediaRepository();
+  }
+  if (AppConfig.usesApi) {
+    final api = ref.watch(apiClientProvider);
+    return TmdbMediaRepository(
+      client: TmdbApiClient(
+        TmdbClientOptions(
+          baseUrl: AppConfig.apiTmdbBase,
+          language: AppConfig.tmdbLanguage,
+          usesProxy: true,
+        ),
+        dio: api.tmdbDio,
+      ),
+      cache: MemoryTmdbCacheStore(),
+    );
   }
   final baseUrl = AppConfig.mediaApiBaseUrl;
   if (baseUrl == null) {
@@ -92,17 +184,11 @@ final imageConfigProvider = FutureProvider<ImageConfig>((ref) {
 });
 
 final addToLibraryProvider = Provider<AddToLibrary>((ref) {
-  return AddToLibrary(
-    ref.watch(libraryRepositoryProvider),
-    ref.watch(viewingEventRepositoryProvider),
-  );
+  return AddToLibrary(ref.watch(libraryRepositoryProvider));
 });
 
 final changeLibraryStatusProvider = Provider<ChangeLibraryStatus>((ref) {
-  return ChangeLibraryStatus(
-    ref.watch(libraryRepositoryProvider),
-    ref.watch(viewingEventRepositoryProvider),
-  );
+  return ChangeLibraryStatus(ref.watch(libraryRepositoryProvider));
 });
 
 final updateLibraryEntryProvider = Provider<UpdateLibraryEntry>((ref) {
@@ -110,17 +196,11 @@ final updateLibraryEntryProvider = Provider<UpdateLibraryEntry>((ref) {
 });
 
 final markEpisodeWatchedProvider = Provider<MarkEpisodeWatched>((ref) {
-  return MarkEpisodeWatched(
-    ref.watch(libraryRepositoryProvider),
-    ref.watch(viewingEventRepositoryProvider),
-  );
+  return MarkEpisodeWatched(ref.watch(libraryRepositoryProvider));
 });
 
 final markWatchedProvider = Provider<MarkWatched>((ref) {
-  return MarkWatched(
-    ref.watch(libraryRepositoryProvider),
-    ref.watch(viewingEventRepositoryProvider),
-  );
+  return MarkWatched(ref.watch(libraryRepositoryProvider));
 });
 
 final recommendationEngineProvider = Provider<RecommendationEngine>((ref) {
@@ -137,7 +217,9 @@ final surprisePickerProvider = Provider<SurprisePicker>((ref) {
 
 class PreferencesController extends AsyncNotifier<UserPreferences> {
   @override
-  Future<UserPreferences> build() {
+  Future<UserPreferences> build() async {
+    final session = await ref.watch(sessionProvider.future);
+    if (session == null) return const UserPreferences();
     return ref.watch(preferencesRepositoryProvider).getPreferences();
   }
 
@@ -173,6 +255,7 @@ final preferencesProvider =
 );
 
 final libraryProvider = StreamProvider<List<LibraryEntryWithMedia>>((ref) {
+  ref.watch(dataRevisionProvider(SharedDataDomain.library));
   return ref.watch(libraryRepositoryProvider).watchAll();
 });
 
@@ -236,7 +319,7 @@ class EveningRequestController extends Notifier<EveningRequest> {
 
   void setRequest(EveningRequest request) => state = request;
 
-  void removeList(int listId) {
+  void removeList(String listId) {
     if (!state.listIds.contains(listId)) return;
     state = state.copyWith(listIds: {...state.listIds}..remove(listId));
   }

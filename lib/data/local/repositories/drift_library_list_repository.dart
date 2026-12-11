@@ -54,7 +54,7 @@ class DriftLibraryListRepository implements LibraryListRepository {
             ),
           );
       return LibraryList(
-        id: id,
+        id: id.toString(),
         name: normalized,
         createdAt: now,
         updatedAt: now,
@@ -63,10 +63,14 @@ class DriftLibraryListRepository implements LibraryListRepository {
   }
 
   @override
-  Future<LibraryList> rename(int id, String name) async {
+  Future<LibraryList> rename(String id, String name) async {
     final normalized = _validateName(name);
+    final localId = int.tryParse(id);
+    if (localId == null) {
+      throw const ValidationException('La lista non esiste più.');
+    }
     final existing = await (_database.select(_database.libraryLists)
-          ..where((table) => table.id.equals(id)))
+          ..where((table) => table.id.equals(localId)))
         .getSingleOrNull();
     if (existing == null) {
       throw const ValidationException('La lista non esiste più.');
@@ -78,9 +82,9 @@ class DriftLibraryListRepository implements LibraryListRepository {
     }
     final now = DateTime.now();
     return _database.transaction(() async {
-      await _ensureUniqueName(normalized, excludingId: id);
+      await _ensureUniqueName(normalized, excludingId: localId);
       await (_database.update(_database.libraryLists)
-            ..where((table) => table.id.equals(id)))
+            ..where((table) => table.id.equals(localId)))
           .write(
         LibraryListsCompanion(
           name: Value(normalized),
@@ -97,9 +101,11 @@ class DriftLibraryListRepository implements LibraryListRepository {
   }
 
   @override
-  Future<void> delete(int id) async {
+  Future<void> delete(String id) async {
+    final localId = int.tryParse(id);
+    if (localId == null) return;
     final existing = await (_database.select(_database.libraryLists)
-          ..where((table) => table.id.equals(id)))
+          ..where((table) => table.id.equals(localId)))
         .getSingleOrNull();
     if (existing == null) return;
     if (existing.isDefault) {
@@ -111,12 +117,12 @@ class DriftLibraryListRepository implements LibraryListRepository {
     final now = DateTime.now();
     await _database.transaction(() async {
       final rows = await (_database.select(_database.libraryListEntries)
-            ..where((table) => table.listId.equals(id)))
+            ..where((table) => table.listId.equals(localId)))
           .get();
       final entryIds = rows.map((row) => row.libraryEntryId).toList();
 
       await (_database.delete(_database.libraryLists)
-            ..where((table) => table.id.equals(id)))
+            ..where((table) => table.id.equals(localId)))
           .go();
 
       // Un titolo che era solo in questa lista non resta orfano: torna nella
@@ -142,7 +148,12 @@ class DriftLibraryListRepository implements LibraryListRepository {
   }
 
   @override
-  Future<void> setEntryLists(int libraryEntryId, Set<int> listIds) async {
+  Future<void> setEntryLists(
+    String libraryEntryId,
+    Set<String> listIds,
+  ) async {
+    final entryId = int.tryParse(libraryEntryId);
+    if (entryId == null) return;
     final now = DateTime.now();
     await _database.transaction(() async {
       final defaultId = await _ensureDefaultId(now);
@@ -150,13 +161,13 @@ class DriftLibraryListRepository implements LibraryListRepository {
       final targetIds = validIds.isEmpty ? {defaultId} : validIds;
 
       await (_database.delete(_database.libraryListEntries)
-            ..where((table) => table.libraryEntryId.equals(libraryEntryId)))
+            ..where((table) => table.libraryEntryId.equals(entryId)))
           .go();
       for (final listId in targetIds) {
         await _database.into(_database.libraryListEntries).insert(
               LibraryListEntriesCompanion.insert(
                 listId: listId,
-                libraryEntryId: libraryEntryId,
+                libraryEntryId: entryId,
                 addedAt: now,
               ),
               mode: InsertMode.insertOrIgnore,
@@ -166,21 +177,25 @@ class DriftLibraryListRepository implements LibraryListRepository {
   }
 
   @override
-  Future<void> addEntryToList(int libraryEntryId, int listId) async {
+  Future<void> addEntryToList(String libraryEntryId, String listId) async {
+    final entryId = int.tryParse(libraryEntryId);
+    final localListId = int.tryParse(listId);
+    if (entryId == null || localListId == null) return;
     await _database.into(_database.libraryListEntries).insert(
           LibraryListEntriesCompanion.insert(
-            listId: listId,
-            libraryEntryId: libraryEntryId,
+            listId: localListId,
+            libraryEntryId: entryId,
             addedAt: DateTime.now(),
           ),
           mode: InsertMode.insertOrIgnore,
         );
   }
 
-  Future<Set<int>> _validListIds(Set<int> listIds) async {
-    if (listIds.isEmpty) return const {};
+  Future<Set<int>> _validListIds(Set<String> listIds) async {
+    final numeric = listIds.map(int.tryParse).whereType<int>().toSet();
+    if (numeric.isEmpty) return const {};
     final rows = await (_database.select(_database.libraryLists)
-          ..where((table) => table.id.isIn(listIds)))
+          ..where((table) => table.id.isIn(numeric)))
         .get();
     return rows.map((row) => row.id).toSet();
   }
@@ -246,7 +261,7 @@ class DriftLibraryListRepository implements LibraryListRepository {
 
   LibraryList _map(LibraryListRow row) {
     return LibraryList(
-      id: row.id,
+      id: row.id.toString(),
       name: row.name,
       isDefault: row.isDefault,
       createdAt: row.createdAt,

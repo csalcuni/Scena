@@ -66,7 +66,7 @@ void main() {
     return LibraryEntryWithMedia(
       media: media,
       entry: LibraryEntry(
-        id: media.tmdbId,
+        id: '${media.tmdbId}',
         mediaItemId: media.tmdbId,
         status: status,
         tags: tags,

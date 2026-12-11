@@ -97,7 +97,7 @@ class _LibraryListsSheetState extends ConsumerState<LibraryListsSheet> {
     final lists =
         ref.watch(libraryListsProvider).value ?? const <LibraryList>[];
     final library = ref.watch(libraryProvider).value ?? const [];
-    final counts = <int, int>{};
+    final counts = <String, int>{};
     for (final item in library) {
       for (final listId in item.entry.listIds) {
         counts.update(listId, (value) => value + 1, ifAbsent: () => 1);

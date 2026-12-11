@@ -15,8 +15,8 @@ class ListTargetSelector extends ConsumerWidget {
     this.label = 'Aggiungi a',
   });
 
-  final int? value;
-  final ValueChanged<int?> onChanged;
+  final String? value;
+  final ValueChanged<String?> onChanged;
   final String label;
 
   @override
@@ -42,12 +42,12 @@ class ListTargetSelector extends ConsumerWidget {
               prefixIcon: const Icon(Icons.playlist_add_rounded),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
+              child: DropdownButton<String>(
                 isExpanded: true,
                 value: selected,
                 items: [
                   for (final list in lists)
-                    DropdownMenuItem<int>(
+                    DropdownMenuItem<String>(
                       value: list.id,
                       child: Text(
                         list.isDefault

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/dismissed_suggestion.dart';
 import '../../../domain/entities/enums.dart';
 import '../../../domain/entities/library_entry.dart';
@@ -33,8 +34,10 @@ class DriftLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Future<LibraryEntryWithMedia?> findById(int id) {
-    return _find(_database.libraryEntries.id.equals(id));
+  Future<LibraryEntryWithMedia?> findById(String id) {
+    final localId = _localId(id);
+    if (localId == null) return Future.value();
+    return _find(_database.libraryEntries.id.equals(localId));
   }
 
   @override
@@ -54,7 +57,7 @@ class DriftLibraryRepository implements LibraryRepository {
     required LibraryStatus status,
     int? currentSeason,
     int? currentEpisode,
-    Set<int> listIds = const {},
+    Set<String> listIds = const {},
   }) async {
     return _database.transaction(() async {
       final now = DateTime.now();
@@ -79,6 +82,20 @@ class DriftLibraryRepository implements LibraryRepository {
           await (_database.select(_database.libraryEntries)
                 ..where((table) => table.mediaItemId.equals(mediaRow.id)))
               .getSingle();
+
+      if (existingEntry == null && status == LibraryStatus.inProgress) {
+        await _insertEvent(
+          entryRow.id,
+          ViewingEventType.started,
+          season: _mediaFromRow(mediaRow).mediaType == MediaType.tv
+              ? currentSeason ?? 1
+              : null,
+          episode: _mediaFromRow(mediaRow).mediaType == MediaType.tv
+              ? currentEpisode ?? 1
+              : null,
+          occurredAt: now,
+        );
+      }
 
       final validListIds = await _validListIds(listIds);
       final targetListIds =
@@ -106,8 +123,12 @@ class DriftLibraryRepository implements LibraryRepository {
 
   @override
   Future<LibraryEntry> saveEntry(LibraryEntry entry) async {
+    final id = _localId(entry.id);
+    if (id == null) {
+      throw const ValidationException('Titolo non presente in libreria.');
+    }
     await (_database.update(_database.libraryEntries)
-          ..where((table) => table.id.equals(entry.id)))
+          ..where((table) => table.id.equals(id)))
         .write(
       LibraryEntriesCompanion(
         status: Value(entry.status.value),
@@ -124,11 +145,175 @@ class DriftLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Future<void> deleteEntry(int id) async {
+  Future<LibraryEntry> changeStatus({
+    required String entryId,
+    required LibraryStatus status,
+    String? note,
+  }) async {
+    final id = _localId(entryId);
+    if (id == null) {
+      throw const ValidationException('Titolo non presente in libreria.');
+    }
+    return _database.transaction(() async {
+      final row = await _entryWithMedia(id);
+      if (row == null) {
+        throw const ValidationException('Titolo non presente in libreria.');
+      }
+      final entryRow = row.readTable(_database.libraryEntries);
+      final isTv = row.readTable(_database.mediaItems).mediaType == 'tv';
+      final now = DateTime.now();
+      final season = isTv ? (entryRow.currentSeason ?? 1) : entryRow.currentSeason;
+      final episode =
+          isTv ? (entryRow.currentEpisode ?? 1) : entryRow.currentEpisode;
+
+      await (_database.update(_database.libraryEntries)
+            ..where((table) => table.id.equals(id)))
+          .write(
+        LibraryEntriesCompanion(
+          status: Value(status.value),
+          currentSeason: Value(season),
+          currentEpisode: Value(episode),
+          personalNote: note == null
+              ? const Value<String?>.absent()
+              : Value<String?>(note),
+          lastActivityAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+
+      final eventType = _eventForStatus(status, entryRow.status);
+      if (eventType != null) {
+        await _insertEvent(
+          id,
+          eventType,
+          season: isTv ? season : null,
+          episode: isTv ? episode : null,
+          note: note,
+          occurredAt: now,
+        );
+      }
+
+      return _entryFromRow(
+        await (_database.select(_database.libraryEntries)
+              ..where((table) => table.id.equals(id)))
+            .getSingle(),
+        listIds: await _listIdsForEntry(id),
+      );
+    });
+  }
+
+  @override
+  Future<LibraryEntry> markProgress({
+    required String entryId,
+    required int season,
+    required int episode,
+  }) async {
+    final id = _localId(entryId);
+    if (id == null) {
+      throw const ValidationException('Titolo non presente in libreria.');
+    }
+    return _database.transaction(() async {
+      final row = await _entryWithMedia(id);
+      if (row == null) {
+        throw const ValidationException('Titolo non presente in libreria.');
+      }
+      if (row.readTable(_database.mediaItems).mediaType != 'tv') {
+        throw const ValidationException('Solo le serie hanno episodi.');
+      }
+
+      final now = DateTime.now();
+      await (_database.update(_database.libraryEntries)
+            ..where((table) => table.id.equals(id)))
+          .write(
+        LibraryEntriesCompanion(
+          status: Value(LibraryStatus.inProgress.value),
+          currentSeason: Value(season),
+          currentEpisode: Value(episode + 1),
+          lastActivityAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+
+      await _insertEvent(
+        id,
+        ViewingEventType.episodeWatched,
+        season: season,
+        episode: episode,
+        occurredAt: now,
+      );
+
+      return _entryFromRow(
+        await (_database.select(_database.libraryEntries)
+              ..where((table) => table.id.equals(id)))
+            .getSingle(),
+        listIds: await _listIdsForEntry(id),
+      );
+    });
+  }
+
+  @override
+  Future<void> deleteEntry(String id) async {
+    final localId = _localId(id);
+    if (localId == null) return;
     await (_database.delete(_database.libraryEntries)
-          ..where((table) => table.id.equals(id)))
+          ..where((table) => table.id.equals(localId)))
         .go();
   }
+
+  Future<TypedResult?> _entryWithMedia(int id) async {
+    final rows = await (_database.select(_database.libraryEntries).join([
+      innerJoin(
+        _database.mediaItems,
+        _database.mediaItems.id.equalsExp(_database.libraryEntries.mediaItemId),
+      ),
+    ])
+          ..where(_database.libraryEntries.id.equals(id))
+          ..limit(1))
+        .get();
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> _insertEvent(
+    int entryId,
+    ViewingEventType eventType, {
+    int? season,
+    int? episode,
+    String? note,
+    required DateTime occurredAt,
+  }) async {
+    await _database.into(_database.viewingEvents).insert(
+          ViewingEventsCompanion.insert(
+            libraryEntryId: entryId,
+            eventType: eventType.value,
+            season: Value(season),
+            episode: Value(episode),
+            occurredAt: occurredAt,
+            note: Value(note),
+          ),
+        );
+  }
+
+  ViewingEventType? _eventForStatus(
+    LibraryStatus status,
+    String previousStatus,
+  ) {
+    switch (status) {
+      case LibraryStatus.inProgress:
+        return previousStatus == LibraryStatus.paused.value
+            ? ViewingEventType.resumed
+            : ViewingEventType.started;
+      case LibraryStatus.paused:
+        return ViewingEventType.paused;
+      case LibraryStatus.completed:
+        return ViewingEventType.completed;
+      case LibraryStatus.abandoned:
+        return ViewingEventType.abandoned;
+      case LibraryStatus.toWatch:
+        return null;
+    }
+  }
+
+  int? _localId(String value) => int.tryParse(value);
 
   JoinedSelectStatement<HasResultSet, dynamic> _joinQuery() {
     return _database.select(_database.libraryEntries).join([
@@ -158,10 +343,11 @@ class DriftLibraryRepository implements LibraryRepository {
     return rows.map((row) => row.listId).toSet();
   }
 
-  Future<Set<int>> _validListIds(Set<int> listIds) async {
-    if (listIds.isEmpty) return const {};
+  Future<Set<int>> _validListIds(Set<String> listIds) async {
+    final numeric = listIds.map(_localId).whereType<int>().toSet();
+    if (numeric.isEmpty) return const {};
     final rows = await (_database.select(_database.libraryLists)
-          ..where((table) => table.id.isIn(listIds)))
+          ..where((table) => table.id.isIn(numeric)))
         .get();
     return rows.map((row) => row.id).toSet();
   }
@@ -285,13 +471,13 @@ class DriftLibraryRepository implements LibraryRepository {
     Set<int> listIds = const {},
   }) {
     return LibraryEntry(
-      id: row.id,
+      id: row.id.toString(),
       mediaItemId: row.mediaItemId,
       status: LibraryStatus.fromValue(row.status),
       personalRating: row.personalRating,
       personalNote: row.personalNote,
       tags: LibraryEntry.tagsFromJson(row.tagsJson),
-      listIds: listIds,
+      listIds: listIds.map((id) => id.toString()).toSet(),
       currentSeason: row.currentSeason,
       currentEpisode: row.currentEpisode,
       lastActivityAt: row.lastActivityAt,
@@ -337,9 +523,11 @@ class DriftViewingEventRepository implements ViewingEventRepository {
 
   @override
   Future<void> add(ViewingEvent event) async {
+    final entryId = int.tryParse(event.libraryEntryId);
+    if (entryId == null) return;
     await _database.into(_database.viewingEvents).insert(
           ViewingEventsCompanion.insert(
-            libraryEntryId: event.libraryEntryId,
+            libraryEntryId: entryId,
             eventType: event.eventType.value,
             season: Value(event.season),
             episode: Value(event.episode),
@@ -350,17 +538,21 @@ class DriftViewingEventRepository implements ViewingEventRepository {
   }
 
   @override
-  Future<List<ViewingEvent>> forEntry(int libraryEntryId) async {
+  Future<List<ViewingEvent>> forEntry(String libraryEntryId) async {
+    final id = int.tryParse(libraryEntryId);
+    if (id == null) return const [];
     final query = _database.select(_database.viewingEvents)
-      ..where((table) => table.libraryEntryId.equals(libraryEntryId))
+      ..where((table) => table.libraryEntryId.equals(id))
       ..orderBy([(table) => OrderingTerm.desc(table.occurredAt)]);
     return (await query.get()).map(_map).toList(growable: false);
   }
 
   @override
-  Stream<List<ViewingEvent>> watchForEntry(int libraryEntryId) {
+  Stream<List<ViewingEvent>> watchForEntry(String libraryEntryId) {
+    final id = int.tryParse(libraryEntryId);
+    if (id == null) return Stream.value(const []);
     final query = _database.select(_database.viewingEvents)
-      ..where((table) => table.libraryEntryId.equals(libraryEntryId))
+      ..where((table) => table.libraryEntryId.equals(id))
       ..orderBy([(table) => OrderingTerm.desc(table.occurredAt)]);
     return query.watch().map(
           (rows) => rows.map(_map).toList(growable: false),
@@ -369,8 +561,8 @@ class DriftViewingEventRepository implements ViewingEventRepository {
 
   ViewingEvent _map(ViewingEventRow row) {
     return ViewingEvent(
-      id: row.id,
-      libraryEntryId: row.libraryEntryId,
+      id: row.id.toString(),
+      libraryEntryId: row.libraryEntryId.toString(),
       eventType: ViewingEventType.fromValue(row.eventType),
       season: row.season,
       episode: row.episode,
@@ -394,7 +586,7 @@ class DriftDismissedSuggestionRepository
     return rows
         .map(
           (row) => DismissedSuggestion(
-            id: row.id,
+            id: row.id.toString(),
             tmdbId: row.tmdbId,
             mediaType: MediaType.fromValue(row.mediaType),
             reason: row.reason,

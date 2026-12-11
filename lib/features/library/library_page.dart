@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/data_refresh.dart';
 import '../../app/providers.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
@@ -30,7 +31,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   final TextEditingController _searchController = TextEditingController();
   var _query = '';
   List<LibraryStatus>? _statusFilter;
-  int? _listFilter;
+  String? _listFilter;
 
   static const _filters = <_LibraryFilter>[
     _LibraryFilter(label: 'Tutti', statuses: null),
@@ -139,23 +140,27 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: context.pagePadding,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: Breakpoints.contentMaxWidth,
-              ),
-              child: library.when(
-                data: (items) => _buildContent(context, items),
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 60),
-                  child: Center(child: CircularProgressIndicator()),
+        child: RefreshIndicator(
+          onRefresh: () => refreshSharedData(ref),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: context.pagePadding,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: Breakpoints.contentMaxWidth,
                 ),
-                error: (error, stackTrace) => ErrorView(
-                  title: 'Non riesco a leggere la libreria',
-                  message: userMessageFor(error),
-                  onRetry: () => ref.invalidate(libraryProvider),
+                child: library.when(
+                  data: (items) => _buildContent(context, items),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 60),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  error: (error, stackTrace) => ErrorView(
+                    title: 'Non riesco a leggere la libreria',
+                    message: userMessageFor(error),
+                    onRetry: () => ref.invalidate(libraryProvider),
+                  ),
                 ),
               ),
             ),
@@ -383,8 +388,8 @@ class _ListFilters extends StatelessWidget {
   });
 
   final List<LibraryList> lists;
-  final int? selectedId;
-  final ValueChanged<int?> onSelected;
+  final String? selectedId;
+  final ValueChanged<String?> onSelected;
   final VoidCallback onCreate;
 
   @override
@@ -599,7 +604,7 @@ class _LibraryListCard extends StatelessWidget {
   });
 
   final LibraryEntryWithMedia item;
-  final Map<int, String> listNames;
+  final Map<String, String> listNames;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback onMarkWatched;
@@ -719,7 +724,7 @@ class _LibraryGridCard extends StatelessWidget {
   });
 
   final LibraryEntryWithMedia item;
-  final Map<int, String> listNames;
+  final Map<String, String> listNames;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback onMarkWatched;

@@ -1,110 +1,58 @@
 import '../entities/enums.dart';
 import '../entities/library_entry.dart';
 import '../entities/media_item.dart';
-import '../entities/viewing_event.dart';
 import '../repositories/library_repository.dart';
 
+/// Aggiunge un titolo alla libreria.
+///
+/// L'idempotenza e l'eventuale evento iniziale sono responsabilità del
+/// repository: con il backend entry e storia nascono nella stessa transazione.
 class AddToLibrary {
-  const AddToLibrary(this._library, this._events);
+  const AddToLibrary(this._library);
 
   final LibraryRepository _library;
-  final ViewingEventRepository _events;
 
   Future<LibraryEntryWithMedia> call(
     MediaItem media, {
     LibraryStatus status = LibraryStatus.toWatch,
-    Set<int> listIds = const {},
+    Set<String> listIds = const {},
     DateTime? now,
-  }) async {
-    final existing = await _library.findByMedia(
-      type: media.mediaType,
-      tmdbId: media.tmdbId,
-    );
-    final timestamp = now ?? DateTime.now();
+  }) {
     final isTv = media.mediaType == MediaType.tv;
-    final result = await _library.addMedia(
+    return _library.addMedia(
       media: media,
-      status: existing?.entry.status ?? status,
-      currentSeason: isTv ? (existing?.entry.currentSeason ?? 1) : null,
-      currentEpisode: isTv ? (existing?.entry.currentEpisode ?? 1) : null,
+      status: status,
+      currentSeason: isTv ? 1 : null,
+      currentEpisode: isTv ? 1 : null,
       listIds: listIds,
     );
-
-    if (existing == null && status == LibraryStatus.inProgress) {
-      await _events.add(
-        ViewingEvent(
-          libraryEntryId: result.entry.id,
-          eventType: ViewingEventType.started,
-          occurredAt: timestamp,
-        ),
-      );
-    }
-    return result;
   }
 }
 
+/// Cambia lo stato di un titolo.
+///
+/// L'evento di visione (avvio, ripresa, pausa, conclusione, abbandono) viene
+/// registrato dal repository insieme al cambio, non da un secondo scrittura.
 class ChangeLibraryStatus {
-  const ChangeLibraryStatus(this._library, this._events);
+  const ChangeLibraryStatus(this._library);
 
   final LibraryRepository _library;
-  final ViewingEventRepository _events;
 
   Future<LibraryEntry> call(
     LibraryEntryWithMedia item,
     LibraryStatus status, {
     String? note,
     DateTime? now,
-  }) async {
-    final timestamp = now ?? DateTime.now();
-    final isTv = item.media.mediaType == MediaType.tv;
-    var nextSeason = item.entry.currentSeason;
-    var nextEpisode = item.entry.currentEpisode;
-    if (isTv && status == LibraryStatus.inProgress) {
-      nextSeason ??= 1;
-      nextEpisode ??= 1;
-    }
-    final updated = item.entry.copyWith(
+  }) {
+    return _library.changeStatus(
+      entryId: item.entry.id,
       status: status,
-      currentSeason: nextSeason,
-      currentEpisode: nextEpisode,
-      lastActivityAt: timestamp,
-      updatedAt: timestamp,
-      personalNote: note,
+      note: note,
     );
-    await _library.saveEntry(updated);
-
-    ViewingEventType? eventType;
-    switch (status) {
-      case LibraryStatus.inProgress:
-        eventType = item.entry.status == LibraryStatus.paused
-            ? ViewingEventType.resumed
-            : ViewingEventType.started;
-      case LibraryStatus.paused:
-        eventType = ViewingEventType.paused;
-      case LibraryStatus.completed:
-        eventType = ViewingEventType.completed;
-      case LibraryStatus.abandoned:
-        eventType = ViewingEventType.abandoned;
-      case LibraryStatus.toWatch:
-        eventType = null;
-    }
-
-    if (eventType != null) {
-      await _events.add(
-        ViewingEvent(
-          libraryEntryId: item.entry.id,
-          eventType: eventType,
-          season: isTv ? item.entry.currentSeason : null,
-          episode: isTv ? item.entry.currentEpisode : null,
-          occurredAt: timestamp,
-          note: note,
-        ),
-      );
-    }
-    return updated;
   }
 }
 
+/// Aggiorna i dati "puri" della voce. Non cambia lo stato.
 class UpdateLibraryEntry {
   const UpdateLibraryEntry(this._library);
 
@@ -112,7 +60,6 @@ class UpdateLibraryEntry {
 
   Future<LibraryEntry> call(
     LibraryEntry entry, {
-    LibraryStatus? status,
     int? rating,
     bool clearRating = false,
     String? note,
@@ -125,7 +72,6 @@ class UpdateLibraryEntry {
     final timestamp = now ?? DateTime.now();
     return _library.saveEntry(
       entry.copyWith(
-        status: status,
         personalRating: rating,
         clearRating: clearRating,
         personalNote: note,
@@ -140,11 +86,11 @@ class UpdateLibraryEntry {
   }
 }
 
+/// Segna come visto il prossimo episodio di una serie.
 class MarkEpisodeWatched {
-  const MarkEpisodeWatched(this._library, this._events);
+  const MarkEpisodeWatched(this._library);
 
   final LibraryRepository _library;
-  final ViewingEventRepository _events;
 
   Future<LibraryEntryWithMedia> call(
     LibraryEntryWithMedia item, {
@@ -153,60 +99,35 @@ class MarkEpisodeWatched {
     if (item.media.mediaType != MediaType.tv) {
       throw ArgumentError('Solo le serie hanno episodi.');
     }
-    final timestamp = now ?? DateTime.now();
     final season = item.entry.currentSeason ?? 1;
     final episode = item.entry.currentEpisode ?? 1;
-    final updated = item.entry.copyWith(
-      status: LibraryStatus.inProgress,
-      currentSeason: season,
-      currentEpisode: episode + 1,
-      lastActivityAt: timestamp,
-      updatedAt: timestamp,
-    );
-    await _library.saveEntry(updated);
-    await _events.add(
-      ViewingEvent(
-        libraryEntryId: item.entry.id,
-        eventType: ViewingEventType.episodeWatched,
-        season: season,
-        episode: episode,
-        occurredAt: timestamp,
-      ),
+    final updated = await _library.markProgress(
+      entryId: item.entry.id,
+      season: season,
+      episode: episode,
     );
     return item.copyWith(entry: updated);
   }
 }
 
+/// Segna un titolo come visto: per le serie avanza di un episodio, per i film
+/// imposta lo stato concluso.
 class MarkWatched {
-  const MarkWatched(this._library, this._events);
+  const MarkWatched(this._library);
 
   final LibraryRepository _library;
-  final ViewingEventRepository _events;
 
   Future<LibraryEntry> call(
     LibraryEntryWithMedia item, {
     DateTime? now,
-  }) {
+  }) async {
     if (item.media.mediaType == MediaType.tv) {
-      return MarkEpisodeWatched(_library, _events)
-          .call(item, now: now)
-          .then((value) => value.entry);
+      final value = await MarkEpisodeWatched(_library).call(item, now: now);
+      return value.entry;
     }
-    final timestamp = now ?? DateTime.now();
-    final updated = item.entry.copyWith(
+    return _library.changeStatus(
+      entryId: item.entry.id,
       status: LibraryStatus.completed,
-      lastActivityAt: timestamp,
-      updatedAt: timestamp,
     );
-    return _library.saveEntry(updated).then((entry) async {
-      await _events.add(
-        ViewingEvent(
-          libraryEntryId: entry.id,
-          eventType: ViewingEventType.completed,
-          occurredAt: timestamp,
-        ),
-      );
-      return entry;
-    });
   }
 }

@@ -42,7 +42,7 @@ class _LibraryEntryEditorState extends ConsumerState<_LibraryEntryEditor> {
   late final TextEditingController _episode;
   late LibraryStatus _status;
   late int _rating;
-  late Set<int> _listIds;
+  late Set<String> _listIds;
   var _busy = false;
 
   bool get _isTv => widget.item.media.mediaType == MediaType.tv;

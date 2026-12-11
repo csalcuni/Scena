@@ -59,6 +59,43 @@ final class ValidationException extends AppException {
   const ValidationException(super.message);
 }
 
+/// Sessione assente, scaduta o revocata dal server.
+final class UnauthorizedException extends AppException {
+  const UnauthorizedException({
+    String message = 'La sessione è scaduta. Accedi di nuovo.',
+    super.cause,
+  }) : super(message);
+}
+
+/// Il server è raggiungibile ma non risponde o rifiuta la richiesta.
+final class ServerUnavailableException extends AppException {
+  const ServerUnavailableException({
+    String message =
+        'Non riusciamo a raggiungere il server di Scena. Controlla la '
+        'connessione e riprova.',
+    super.cause,
+  }) : super(message);
+}
+
+final class NotFoundException extends AppException {
+  const NotFoundException({
+    String message = 'Il dato richiesto non esiste più.',
+    super.cause,
+  }) : super(message);
+}
+
+/// Conflitto applicativo (es. titolo già in libreria, nome lista già usato).
+final class ApiConflictException extends AppException {
+  const ApiConflictException(
+    super.message, {
+    required this.code,
+    this.payload = const {},
+  });
+
+  final String code;
+  final Map<String, dynamic> payload;
+}
+
 String userMessageFor(Object error) {
   if (error is AppException) return error.message;
   return 'Si è verificato un errore imprevisto. Riprova.';

@@ -11,14 +11,14 @@ abstract interface class LibraryListRepository {
 
   Future<LibraryList> create(String name);
 
-  Future<LibraryList> rename(int id, String name);
+  Future<LibraryList> rename(String id, String name);
 
   /// Elimina una lista personale. La lista predefinita non è eliminabile.
-  Future<void> delete(int id);
+  Future<void> delete(String id);
 
   /// Sostituisce le liste di una voce. Se l'insieme è vuoto viene usata la
   /// lista predefinita.
-  Future<void> setEntryLists(int libraryEntryId, Set<int> listIds);
+  Future<void> setEntryLists(String libraryEntryId, Set<String> listIds);
 
-  Future<void> addEntryToList(int libraryEntryId, int listId);
+  Future<void> addEntryToList(String libraryEntryId, String listId);
 }

@@ -14,14 +14,14 @@ class LibraryList {
 
   static const String defaultName = 'Da vedere';
 
-  final int id;
+  final String id;
   final String name;
   final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   LibraryList copyWith({
-    int? id,
+    String? id,
     String? name,
     bool? isDefault,
     DateTime? createdAt,

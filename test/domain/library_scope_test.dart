@@ -15,10 +15,10 @@ void main() {
         title: 'Film $id',
       ),
       entry: LibraryEntry(
-        id: id,
+        id: id.toString(),
         mediaItemId: id,
         status: LibraryStatus.toWatch,
-        listIds: listIds,
+        listIds: listIds.map((listId) => listId.toString()).toSet(),
         lastActivityAt: now,
         createdAt: now,
         updatedAt: now,
@@ -39,7 +39,7 @@ void main() {
       item(4, {3}),
     ];
 
-    final result = entriesInLists(library, {1, 3});
+    final result = entriesInLists(library, {'1', '3'});
     expect(result.map((value) => value.media.tmdbId), [1, 2, 4]);
   });
 }

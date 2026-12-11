@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Il backend di sviluppo gira in HTTP sulla LAN: in debug accettiamo
+         traffico in chiaro solo per raggiungerlo. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/session.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/app_theme.dart';
@@ -150,6 +151,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       body: SafeArea(
         top: false,
         child: preferences.when(
+          // Se un refresh fallisce restano visibili le preferenze precedenti.
+          skipError: true,
           data: (prefs) => SingleChildScrollView(
             padding: context.pagePadding,
             child: Center(
@@ -164,13 +167,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Preferenze, no assoluti e dati locali.',
+                      'Preferenze, no assoluti e account.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                     ),
                     const SizedBox(height: 22),
+                    if (AppConfig.usesApi) ...[
+                      const _AccountSection(),
+                      const SizedBox(height: 16),
+                    ],
                     _AppearanceSection(
                       preferences: prefs,
                       onThemeChanged: (mode) => _update(
@@ -288,6 +295,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     const SizedBox(height: 16),
                     _DataSection(
                       busy: _busyData,
+                      remote: AppConfig.usesApi,
                       onExport: _export,
                       onImport: _import,
                       onClear: _clearAll,
@@ -656,15 +664,46 @@ class _ExclusionsSection extends StatelessWidget {
   }
 }
 
+class _AccountSection extends ConsumerWidget {
+  const _AccountSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider).value;
+    if (session == null || session.isLocal) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return _SettingsCard(
+      icon: Icons.person_outline_rounded,
+      title: 'Account',
+      subtitle: 'La libreria è condivisa fra web e telefono.',
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(session.email, style: theme.textTheme.bodyMedium),
+          ),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+            onPressed: () => ref.read(sessionProvider.notifier).logout(),
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Esci'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DataSection extends StatelessWidget {
   const _DataSection({
     required this.busy,
+    required this.remote,
     required this.onExport,
     required this.onImport,
     required this.onClear,
   });
 
   final bool busy;
+  final bool remote;
   final VoidCallback onExport;
   final VoidCallback onImport;
   final VoidCallback onClear;
@@ -675,7 +714,9 @@ class _DataSection extends StatelessWidget {
     return _SettingsCard(
       icon: Icons.storage_outlined,
       title: 'I tuoi dati',
-      subtitle: 'Tutto è locale. Esporta o importa quando vuoi.',
+      subtitle: remote
+          ? 'Sincronizzati con il server condiviso.'
+          : 'Tutto è locale. Esporta o importa quando vuoi.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -688,26 +729,31 @@ class _DataSection extends StatelessWidget {
                 icon: const Icon(Icons.download_rounded),
                 label: const Text('Esporta JSON'),
               ),
-              OutlinedButton.icon(
-                onPressed: busy ? null : onImport,
-                icon: const Icon(Icons.upload_rounded),
-                label: const Text('Importa JSON'),
-              ),
-              TextButton.icon(
-                onPressed: busy ? null : onClear,
-                style: TextButton.styleFrom(
-                  foregroundColor: theme.colorScheme.error,
+              if (!remote) ...[
+                OutlinedButton.icon(
+                  onPressed: busy ? null : onImport,
+                  icon: const Icon(Icons.upload_rounded),
+                  label: const Text('Importa JSON'),
                 ),
-                icon: const Icon(Icons.delete_forever_outlined),
-                label: const Text('Cancella tutti i dati'),
-              ),
+                TextButton.icon(
+                  onPressed: busy ? null : onClear,
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                  ),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: const Text('Cancella tutti i dati'),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            'L’importazione sostituisce i dati attuali. La cancellazione '
-            'rimuove anche la cache delle ricerche e riporta l’app '
-            'all’onboarding.',
+            remote
+                ? 'L’esportazione legge i dati dal server. L’importazione del '
+                    'vecchio archivio locale arriverà con la migrazione.'
+                : 'L’importazione sostituisce i dati attuali. La cancellazione '
+                    'rimuove anche la cache delle ricerche e riporta l’app '
+                    'all’onboarding.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -727,7 +773,7 @@ class _AboutSection extends StatelessWidget {
     return _SettingsCard(
       icon: Icons.info_outline_rounded,
       title: 'Informazioni',
-      subtitle: 'Scena 1.0.1 · MVP locale',
+      subtitle: 'Scena 1.0.3 · MVP locale',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -735,14 +781,15 @@ class _AboutSection extends StatelessWidget {
           const SizedBox(height: 8),
           _InfoRow(
             label: 'Archiviazione',
-            value: 'SQLite / Drift sul dispositivo',
+            value: AppConfig.usesApi
+                ? 'PostgreSQL condiviso tramite server Scena'
+                : 'SQLite / Drift sul dispositivo',
           ),
           const SizedBox(height: 14),
           Text(
             'Questa app usa l’API di TMDB per metadati e immagini, ma non è '
             'approvata né certificata da TMDB. Scena non verifica la '
-            'disponibilità in streaming e non offre account, recensioni o '
-            'funzioni social.',
+            'disponibilità in streaming.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.4,

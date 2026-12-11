@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/config/app_config.dart';
+import '../features/auth/login_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/home/home_page.dart';
 import '../features/library/library_page.dart';
@@ -13,8 +15,11 @@ import '../features/settings/settings_page.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/scena_logo.dart';
 import 'providers.dart';
+import 'session.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final session = ref.watch(sessionProvider);
+  final signedIn = !AppConfig.usesApi || session.value != null;
   final onboardingCompleted = ref.watch(
     preferencesProvider.select(
       (value) => value.value?.onboardingCompleted ?? false,
@@ -25,6 +30,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       final path = state.uri.path;
+
+      if (AppConfig.usesApi) {
+        if (!signedIn) return path == '/login' ? null : '/login';
+        if (path == '/login') return '/';
+      }
+
       final onOnboarding = path == '/onboarding';
       if (!onboardingCompleted && !onOnboarding) return '/onboarding';
       if (onboardingCompleted && onOnboarding) return '/';
@@ -105,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         name: 'onboarding',
         builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginPage(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

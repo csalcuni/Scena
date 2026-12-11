@@ -34,7 +34,7 @@ class MediaDetailPage extends ConsumerStatefulWidget {
 
 class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
   var _busy = false;
-  int? _targetListId;
+  String? _targetListId;
 
   MediaType? get _type {
     for (final type in MediaType.values) {
@@ -726,8 +726,8 @@ class _ActionsSection extends StatelessWidget {
   final MediaItem media;
   final LibraryEntryWithMedia? entry;
   final bool busy;
-  final int? targetListId;
-  final ValueChanged<int?> onTargetListChanged;
+  final String? targetListId;
+  final ValueChanged<String?> onTargetListChanged;
   final ValueChanged<LibraryStatus> onAdd;
   final ValueChanged<LibraryStatus>? onStatus;
   final VoidCallback? onMarkEpisode;

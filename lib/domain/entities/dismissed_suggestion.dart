@@ -9,7 +9,7 @@ class DismissedSuggestion {
     required this.dismissedAt,
   });
 
-  final int? id;
+  final String? id;
   final int tmdbId;
   final MediaType mediaType;
   final String reason;
