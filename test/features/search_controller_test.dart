@@ -116,7 +116,7 @@ void main() {
       expect(repository.detailCalls, 2);
       expect(tvState.items.single.episodeRuntimeMinutes, 30);
       expect(tvState.items.single.numberOfEpisodes, 28);
-      expect(tvState.items.single.durationLabel(), '28 ep. · ~30 min/ep');
+      expect(tvState.items.single.durationLabel(), '~30 min/ep');
     },
   );
 

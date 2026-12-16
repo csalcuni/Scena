@@ -96,10 +96,6 @@ class MediaItem {
     if (mediaType == MediaType.tv) {
       final episodeMinutes =
           episodeRuntimeMinutes ?? fallbackEpisodeMinutes ?? 45;
-      final count = numberOfEpisodes;
-      if (count != null && count > 0) {
-        return '$count ep. · ~$episodeMinutes min/ep';
-      }
       return '~$episodeMinutes min/ep';
     }
     final runtime = runtimeMinutes;
