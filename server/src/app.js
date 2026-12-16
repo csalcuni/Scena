@@ -53,13 +53,17 @@ function buildRouter() {
 function createApp() {
   const router = buildRouter();
 
-  const server = http.createServer((request, response) => {
+  // Handler puro `(req, res)`: riusabile da una funzione serverless (Vercel)
+  // oltre che dal server HTTP classico avviato da `src/index.js`.
+  const handler = (request, response) => {
     handle(router, request, response).catch((error) => {
       fail(response, error);
     });
-  });
+  };
 
-  return { server, router };
+  const server = http.createServer(handler);
+
+  return { server, router, handler };
 }
 
 async function handle(router, request, response) {
