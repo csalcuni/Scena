@@ -286,7 +286,7 @@ JAVA_HOME=/percorso/a/jdk-17 flutter build apk --debug
 La versione dell'app è definita da `version:` in `pubspec.yaml` ed è mostrata
 nella sezione Informazioni delle impostazioni. Ogni modifica richiesta
 incrementa di 1 il terzo numero (patch) e di 1 il build number dopo `+`;
-mantieni allineati `pubspec.yaml` e la stringa `Scena x.y.z · MVP locale` in
+mantieni allineati `pubspec.yaml` e la stringa `Scena x.y.z` in
 `lib/features/settings/settings_page.dart`.
 
 ## Architettura

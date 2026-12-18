@@ -9,6 +9,7 @@ import '../features/auth/register_page.dart';
 import '../features/auth/verify_registration_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/home/home_page.dart';
+import '../features/landing/landing_page.dart';
 import '../features/library/library_page.dart';
 import '../features/media/media_detail_page.dart';
 import '../features/onboarding/onboarding_page.dart';
@@ -37,8 +38,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         final onAuthPage = path == '/login' ||
             path == '/register' ||
             path == '/register/verify';
-        if (!signedIn) return onAuthPage ? null : '/login';
-        if (onAuthPage) return '/';
+        final onWelcome = path == '/welcome';
+        if (!signedIn) return onAuthPage || onWelcome ? null : '/welcome';
+        if (onAuthPage || onWelcome) return '/';
       }
 
       final onOnboarding = path == '/onboarding';
@@ -121,6 +123,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         name: 'onboarding',
         builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: '/welcome',
+        name: 'welcome',
+        builder: (context, state) => const LandingPage(),
       ),
       GoRoute(
         path: '/login',
