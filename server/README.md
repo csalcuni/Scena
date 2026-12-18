@@ -21,8 +21,9 @@ npm run create-user -- tu@example.com 'password-lunga'
 npm start                    # in ascolto su 0.0.0.0:8788
 ```
 
-`create-user` stampa l'id e, se non passi la password, ne genera una: la
-registrazione è chiusa, gli utenti si creano solo da qui. Insieme all'utente
+`create-user` stampa l'id e, se non passi la password, ne genera una: resta
+utile per creare un amministratore o un account di test, ma dall'app ci si può
+anche registrare da soli (email + password + codice OTP). Insieme all'utente
 vengono create la riga `user_preferences` e la lista di default "Da vedere".
 
 Se `npm run migrate` o `create-user` restano in timeout, la rete sta
@@ -46,9 +47,18 @@ tool/run_web.sh --dart-define=SCENA_API_BASE_URL=http://localhost:8788
 flutter run --dart-define=SCENA_API_BASE_URL=http://192.168.1.10:8788
 ```
 
-Accedi con un utente creato da `create-user`: la registrazione dall'app è
-chiusa. Senza la variabile l'app continua a usare Drift in locale; è la
-modalità transitoria finché il vecchio archivio non viene rimosso.
+Accedi con un utente creato da `create-user` oppure registrati dalla schermata
+di accesso ("Registrati"). Senza la variabile l'app continua a usare Drift in
+locale; è la modalità transitoria finché il vecchio archivio non viene
+rimosso.
+
+### Email e codici OTP
+
+La registrazione invia un codice a 6 cifre valido 10 minuti (max 5 tentativi,
+reinviabile). Al momento non c'è un provider email configurato: il codice viene
+stampato nei log del backend (`[mail] codice OTP per ...`). L'invio vero si
+aggiungerà sostituendo `sendOtpEmail` in `server/src/mail.js` (Resend, Brevo,
+SMTP…), senza cambiare il flusso.
 
 Su iOS in sviluppo usa un hostname locale (per esempio
 `http://nome-del-mac.local:8788`): `NSAllowsLocalNetworking` copre i domini
@@ -75,6 +85,9 @@ proprie voci, ma è meglio un account dedicato.
 | --- | --- | --- | --- |
 | GET | `/v1/health` | no | stato servizio, database, TMDB configurato |
 | POST | `/v1/auth/login` | no | `{email, password}` → `{token, expiresAt, user}` |
+| POST | `/v1/auth/register` | no | `{email, password}` → `202`; invia l'OTP, `409 email_already_registered` |
+| POST | `/v1/auth/resend-code` | no | `{email}` → `202`; reinvia l'OTP se c'è una richiesta in attesa |
+| POST | `/v1/auth/verify-registration` | no | `{email, code}` → `{token, expiresAt, user}` (login automatico) |
 | GET | `/v1/auth/me` | sì | utente della sessione |
 | POST | `/v1/auth/logout` | sì | revoca il token, `204` |
 | GET | `/v1/tmdb/*` | sì | stesse rotte del proxy, con cache |

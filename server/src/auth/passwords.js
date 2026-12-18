@@ -25,8 +25,31 @@ const MIN_PASSWORD_LENGTH = 8;
 
 async function hashPassword(password) {
   assertPassword(password);
+  return hashSecret(password);
+}
+
+/**
+ * Hash di un segreto di bassa entropia come il codice OTP a 6 cifre: stesso
+ * scrypt delle password (un hash veloce sarebbe forzabile in un attimo), ma
+ * senza il minimo di lunghezza pensato per le password.
+ */
+async function hashOtp(code) {
+  if (typeof code !== 'string' || code.length === 0) {
+    const error = new Error('Codice OTP non valido.');
+    error.code = 'invalid_otp';
+    throw error;
+  }
+  return hashSecret(code);
+}
+
+/** `true` solo se il codice corrisponde all'hash salvato. */
+function verifyOtp(code, stored) {
+  return verifyPassword(code, stored);
+}
+
+async function hashSecret(value) {
   const salt = crypto.randomBytes(SALT_BYTES);
-  const derived = await scrypt(password, salt, KEY_LENGTH, {
+  const derived = await scrypt(value, salt, KEY_LENGTH, {
     N,
     r: R,
     p: P,
@@ -95,6 +118,8 @@ function assertPassword(password) {
 module.exports = {
   hashPassword,
   verifyPassword,
+  hashOtp,
+  verifyOtp,
   assertPassword,
   MIN_PASSWORD_LENGTH,
 };

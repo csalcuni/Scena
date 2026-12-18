@@ -57,34 +57,84 @@ class SessionController extends AsyncNotifier<AuthSession?> {
     required String email,
     required String password,
   }) async {
-    final client = ref.read(apiClientProvider);
-    final store = ref.read(authTokenStoreProvider);
     final previous = state;
 
     try {
-      final payload = await client.post(
-        'auth/login',
-        data: {'email': email.trim(), 'password': password},
-        notifyUnauthorized: false,
-      );
-      final token = payload['token'] as String? ?? '';
-      if (token.isEmpty) {
-        throw const ValidationException('Il server non ha restituito la sessione.');
-      }
-      final user = _map(payload['user']);
-      final session = AuthSession(
-        token: token,
-        email: user['email'] as String? ?? email.trim(),
-        expiresAt: _parseDate(payload['expiresAt']),
-      );
-      client.token = token;
-      await store.write(session);
-      _resetAccountData();
-      state = AsyncData(session);
+      final payload = await ref.read(apiClientProvider).post(
+            'auth/login',
+            data: {'email': email.trim(), 'password': password},
+            notifyUnauthorized: false,
+          );
+      await _applySession(payload, fallbackEmail: email.trim());
     } on Object {
       state = previous;
       rethrow;
     }
+  }
+
+  /// Primo passo della registrazione: il server invia il codice OTP.
+  Future<void> register({
+    required String email,
+    required String password,
+  }) async {
+    await ref.read(apiClientProvider).post(
+          'auth/register',
+          data: {'email': email.trim(), 'password': password},
+          notifyUnauthorized: false,
+        );
+  }
+
+  /// Reinvia il codice per una registrazione già iniziata.
+  Future<void> resendRegistrationCode({required String email}) async {
+    await ref.read(apiClientProvider).post(
+          'auth/resend-code',
+          data: {'email': email.trim()},
+          notifyUnauthorized: false,
+        );
+  }
+
+  /// Conferma il codice: il server crea l'account e la sessione (login
+  /// automatico, stessa risposta del login).
+  Future<void> verifyRegistration({
+    required String email,
+    required String code,
+  }) async {
+    final previous = state;
+
+    try {
+      final payload = await ref.read(apiClientProvider).post(
+            'auth/verify-registration',
+            data: {'email': email.trim(), 'code': code.trim()},
+            notifyUnauthorized: false,
+          );
+      await _applySession(payload, fallbackEmail: email.trim());
+    } on Object {
+      state = previous;
+      rethrow;
+    }
+  }
+
+  /// Salva token e sessione e notifica il resto dell'app.
+  Future<void> _applySession(
+    Map<String, dynamic> payload, {
+    required String fallbackEmail,
+  }) async {
+    final token = payload['token'] as String? ?? '';
+    if (token.isEmpty) {
+      throw const ValidationException(
+        'Il server non ha restituito la sessione.',
+      );
+    }
+    final user = _map(payload['user']);
+    final session = AuthSession(
+      token: token,
+      email: user['email'] as String? ?? fallbackEmail,
+      expiresAt: _parseDate(payload['expiresAt']),
+    );
+    ref.read(apiClientProvider).token = token;
+    await ref.read(authTokenStoreProvider).write(session);
+    _resetAccountData();
+    state = AsyncData(session);
   }
 
   Future<void> logout() async {

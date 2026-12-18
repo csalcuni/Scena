@@ -49,6 +49,12 @@ const upstream = (message, details) =>
 const unavailable = (message) =>
   new AppError(503, message, { code: 'service_unavailable' });
 
+const tooManyRequests = (message, { retryAfterSeconds } = {}) =>
+  new AppError(429, message, {
+    code: 'rate_limited',
+    details: retryAfterSeconds ? { retryAfterSeconds } : undefined,
+  });
+
 module.exports = {
   AppError,
   badRequest,
@@ -59,4 +65,5 @@ module.exports = {
   conflict,
   upstream,
   unavailable,
+  tooManyRequests,
 };

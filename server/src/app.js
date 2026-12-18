@@ -22,6 +22,9 @@ function buildRouter() {
   const router = createRouter();
   router.add('GET', '/v1/health', health);
   router.add('POST', '/v1/auth/login', auth.login);
+  router.add('POST', '/v1/auth/register', auth.register);
+  router.add('POST', '/v1/auth/resend-code', auth.resendCode);
+  router.add('POST', '/v1/auth/verify-registration', auth.verifyRegistration);
   router.add('GET', '/v1/auth/me', auth.me);
   router.add('POST', '/v1/auth/logout', auth.logout);
 

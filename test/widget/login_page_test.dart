@@ -43,6 +43,10 @@ Future<void> _pumpLogin(
         path: '/',
         builder: (_, _) => const Scaffold(body: Text('Home')),
       ),
+      GoRoute(
+        path: '/register',
+        builder: (_, _) => const Scaffold(body: Text('Registrazione')),
+      ),
     ],
   );
 
@@ -110,5 +114,14 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(controller.lastEmail, ' tu@example.com ');
     expect(controller.lastPassword, 'segreta');
+  });
+
+  testWidgets('il pulsante Registrati apre la registrazione', (tester) async {
+    await _pumpLogin(tester, _FakeSessionController());
+
+    await tester.tap(find.text('Registrati'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Registrazione'), findsOneWidget);
   });
 }

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/config/app_config.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/register_page.dart';
+import '../features/auth/verify_registration_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/home/home_page.dart';
 import '../features/library/library_page.dart';
@@ -32,8 +34,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       final path = state.uri.path;
 
       if (AppConfig.usesApi) {
-        if (!signedIn) return path == '/login' ? null : '/login';
-        if (path == '/login') return '/';
+        final onAuthPage = path == '/login' ||
+            path == '/register' ||
+            path == '/register/verify';
+        if (!signedIn) return onAuthPage ? null : '/login';
+        if (onAuthPage) return '/';
       }
 
       final onOnboarding = path == '/onboarding';
@@ -121,6 +126,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: '/register/verify',
+        name: 'registerVerify',
+        builder: (context, state) => VerifyRegistrationPage(
+          email: state.uri.queryParameters['email'] ?? '',
+        ),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

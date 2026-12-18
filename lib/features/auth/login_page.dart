@@ -4,12 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/session.dart';
-import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../widgets/scena_logo.dart';
 
-/// Accesso al server condiviso. La registrazione è chiusa: gli utenti si
-/// creano dal backend.
+/// Accesso al server condiviso, con accesso alla registrazione self-service.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -187,13 +185,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Text(
-                    'La registrazione è chiusa. Se ti serve un account, '
-                    'chiedilo a chi gestisce il server di ${AppConfig.appName}.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Non ancora registrato?',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => context.push('/register'),
+                        child: const Text('Registrati'),
+                      ),
+                    ],
                   ),
                 ],
               ),
