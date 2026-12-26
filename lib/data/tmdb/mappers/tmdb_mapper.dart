@@ -87,11 +87,7 @@ abstract final class TmdbMapper {
         dto.episodeRunTime.where((value) => value > 0).toList(growable: false);
     final episodeRuntime =
         positiveRuntimes.isEmpty ? null : positiveRuntimes.first;
-    final creators = dto.createdBy
-        .map((creator) => creator.name)
-        .where((name) => name.trim().isNotEmpty)
-        .toList(growable: false);
-    final crewDirectors = _crewDirectors(dto.credits);
+    final directors = _tvDirectors(dto);
     final media = MediaItem(
       tmdbId: dto.id,
       mediaType: MediaType.tv,
@@ -112,10 +108,7 @@ abstract final class TmdbMapper {
     return MediaDetails(
       media: media,
       cast: _cast(dto.credits),
-      directors: [
-        ...creators,
-        ...crewDirectors.where((name) => !creators.contains(name)),
-      ],
+      directors: directors,
     );
   }
 
@@ -155,14 +148,49 @@ abstract final class TmdbMapper {
         .toList(growable: false);
   }
 
-  static List<String> _crewDirectors(TmdbCredits? credits) {
+  static List<Person> _crewDirectors(TmdbCredits? credits) {
     final crew = credits?.crew ?? const <TmdbCrewMember>[];
-    return crew
-        .where((member) => member.job.toLowerCase() == 'director')
-        .map((member) => member.name)
-        .where((name) => name.trim().isNotEmpty)
-        .toSet()
-        .toList(growable: false);
+    return _mergePeople(
+      crew
+          .where((member) => member.job.toLowerCase() == 'director')
+          .map(
+            (member) => Person(
+              name: member.name,
+              profilePath: member.profilePath,
+            ),
+          ),
+    );
+  }
+
+  static List<Person> _tvDirectors(TmdbTvDetails dto) {
+    final creators = dto.createdBy.map(
+      (creator) => Person(
+        name: creator.name,
+        profilePath: creator.profilePath,
+      ),
+    );
+    return _mergePeople([...creators, ..._crewDirectors(dto.credits)]);
+  }
+
+  /// Mantiene l'ordine di arrivo ed elimina i duplicati per nome, tenendo la
+  /// foto profilo se almeno una delle occorrenze la riporta.
+  static List<Person> _mergePeople(Iterable<Person> people) {
+    final byName = <String, Person>{};
+    for (final person in people) {
+      final name = person.name.trim();
+      if (name.isEmpty) continue;
+      final existing = byName[name];
+      if (existing == null) {
+        byName[name] = person;
+      } else if (existing.profilePath == null &&
+          person.profilePath != null) {
+        byName[name] = Person(
+          name: existing.name,
+          profilePath: person.profilePath,
+        );
+      }
+    }
+    return byName.values.toList(growable: false);
   }
 
   static DateTime? _parseDate(String? value) {

@@ -149,16 +149,21 @@ class MediaItem {
   }
 }
 
-class CastMember {
-  const CastMember({
-    required this.name,
-    this.character,
-    this.profilePath,
-  });
+class Person {
+  const Person({required this.name, this.profilePath});
 
   final String name;
-  final String? character;
   final String? profilePath;
+}
+
+class CastMember extends Person {
+  const CastMember({
+    required super.name,
+    this.character,
+    super.profilePath,
+  });
+
+  final String? character;
 }
 
 class MediaDetails {
@@ -171,7 +176,7 @@ class MediaDetails {
 
   final MediaItem media;
   final List<CastMember> cast;
-  final List<String> directors;
+  final List<Person> directors;
   final bool isFromCache;
 }
 

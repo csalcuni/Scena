@@ -773,7 +773,7 @@ class _AboutSection extends StatelessWidget {
     return _SettingsCard(
       icon: Icons.info_outline_rounded,
       title: 'Informazioni',
-      subtitle: 'Scena 1.0.8',
+      subtitle: 'Scena 1.0.9',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

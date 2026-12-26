@@ -76,7 +76,7 @@ class FakeMediaRepository implements MediaRepository {
     return MediaDetails(
       media: item,
       cast: const [CastMember(name: 'Interprete Demo', character: 'Sé')],
-      directors: const ['Regista Demo'],
+      directors: const [Person(name: 'Regista Demo')],
     );
   }
 

@@ -532,7 +532,9 @@ class MockMediaRepository implements MediaRepository {
     return MediaDetails(
       media: item,
       cast: cast,
-      directors: director == null ? const [] : [director],
+      directors: director == null
+          ? const []
+          : [Person(name: director)],
     );
   }
 

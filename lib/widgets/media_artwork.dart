@@ -59,6 +59,85 @@ class MediaArtwork extends ConsumerWidget {
   }
 }
 
+class PersonPortrait extends ConsumerWidget {
+  const PersonPortrait({
+    super.key,
+    required this.profilePath,
+    this.width,
+    this.height,
+    this.borderRadius = 16,
+  });
+
+  final String? profilePath;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config =
+        ref.watch(imageConfigProvider).value ?? ImageConfig.fallback;
+    final url = config.profileUrl(profilePath);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: url == null
+            ? _PersonFallback(width: width, height: height)
+            : CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                width: width,
+                height: height,
+                fadeInDuration: const Duration(milliseconds: 220),
+                placeholder: (context, value) => _ArtworkPlaceholder(
+                  width: width,
+                  height: height,
+                ),
+                errorWidget: (context, value, error) => _PersonFallback(
+                  width: width,
+                  height: height,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _PersonFallback extends StatelessWidget {
+  const _PersonFallback({this.width, this.height});
+
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.surfaceContainerHigh,
+            scheme.surfaceContainerHighest,
+          ],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person_rounded,
+        size: 42,
+        color: scheme.outline,
+      ),
+    );
+  }
+}
+
 class MediaPoster extends StatelessWidget {
   const MediaPoster({
     super.key,

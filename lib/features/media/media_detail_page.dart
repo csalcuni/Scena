@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -379,9 +380,20 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
                           const SizedBox(height: 24),
                           _Section(
                             title: isTv ? 'Creato da' : 'Regia',
-                            child: Text(
-                              details.directors.join(', '),
-                              style: theme.textTheme.bodyLarge,
+                            child: Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                for (final person in details.directors)
+                                  _PersonCard(
+                                    name: person.name,
+                                    profilePath: person.profilePath,
+                                    width: _personCardWidth(context),
+                                    imageHeight: _personImageHeight(context),
+                                    height: _personImageHeight(context) +
+                                        _directorTextHeight,
+                                  ),
+                              ],
                             ),
                           ),
                         ],
@@ -389,26 +401,7 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
                           const SizedBox(height: 24),
                           _Section(
                             title: 'Cast',
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final member in details.cast)
-                                  Chip(
-                                    avatar: const Icon(
-                                      Icons.person_outline_rounded,
-                                      size: 16,
-                                    ),
-                                    label: Text(
-                                      member.character == null ||
-                                              member.character!.isEmpty
-                                          ? member.name
-                                          : '${member.name} · '
-                                              '${member.character}',
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            child: _CastRow(members: details.cast),
                           ),
                         ],
                         const SizedBox(height: 32),
@@ -423,6 +416,172 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
       ),
     );
   }
+}
+
+class _CastRow extends StatefulWidget {
+  const _CastRow({required this.members});
+
+  final List<CastMember> members;
+
+  @override
+  State<_CastRow> createState() => _CastRowState();
+}
+
+class _CastRowState extends State<_CastRow> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = _personCardWidth(context);
+    final imageHeight = _personImageHeight(context);
+    final cardHeight = imageHeight + _castTextHeight;
+    final list = ScrollConfiguration(
+      behavior: const _PersonScrollBehavior(),
+      child: ListView.separated(
+        controller: _controller,
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: widget.members.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final member = widget.members[index];
+          return _PersonCard(
+            name: member.name,
+            character: member.character,
+            profilePath: member.profilePath,
+            width: width,
+            imageHeight: imageHeight,
+            height: cardHeight,
+          );
+        },
+      ),
+    );
+
+    final row = context.isCompact
+        ? list
+        : Scrollbar(
+            controller: _controller,
+            thumbVisibility: true,
+            trackVisibility: true,
+            interactive: true,
+            thickness: 6,
+            radius: const Radius.circular(3),
+            scrollbarOrientation: ScrollbarOrientation.bottom,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: _castScrollbarGap),
+              child: list,
+            ),
+          );
+
+    return SizedBox(
+      height: cardHeight + (context.isCompact ? 0 : _castScrollbarGap),
+      child: row,
+    );
+  }
+}
+
+class _PersonCard extends StatelessWidget {
+  const _PersonCard({
+    required this.name,
+    required this.width,
+    required this.height,
+    required this.imageHeight,
+    this.character,
+    this.profilePath,
+  });
+
+  final String name;
+  final String? character;
+  final String? profilePath;
+  final double width;
+  final double height;
+  final double imageHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final characterText = character?.trim();
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PersonPortrait(
+              profilePath: profilePath,
+              width: width,
+              height: imageHeight,
+              borderRadius: 0,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    if (characterText != null && characterText.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        characterText,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+double _personCardWidth(BuildContext context) =>
+    context.isCompact ? 136 : 152;
+
+double _personImageHeight(BuildContext context) =>
+    _personCardWidth(context) * 1.5;
+
+const double _directorTextHeight = 64;
+const double _castTextHeight = 96;
+const double _castScrollbarGap = 12;
+
+/// Sul Web/desktop Flutter non include il mouse tra i dispositivi di drag:
+/// senza questa configurazione la lista del cast non si può trascinare.
+class _PersonScrollBehavior extends MaterialScrollBehavior {
+  const _PersonScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+        PointerDeviceKind.trackpad,
+      };
 }
 
 class _HeaderSection extends StatelessWidget {
