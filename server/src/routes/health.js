@@ -4,7 +4,7 @@
 
 const { version } = require('../../package.json');
 const { ping } = require('../db');
-const { hasTmdbCredentials } = require('../config');
+const { hasMailProvider, hasTmdbCredentials } = require('../config');
 const { sendJson } = require('../http/respond');
 
 async function health({ response }) {
@@ -21,6 +21,7 @@ async function health({ response }) {
     version,
     database,
     tmdbConfigured: hasTmdbCredentials(),
+    mailConfigured: hasMailProvider(),
     uptimeSeconds: Math.round(process.uptime()),
   });
 }

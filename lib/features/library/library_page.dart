@@ -289,24 +289,26 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ),
         const SizedBox(height: 20),
         if (filtered.isEmpty)
-          EmptyState(
-            icon: Icons.filter_alt_off_rounded,
-            title: 'Nessun titolo corrisponde',
-            message: 'Prova a cambiare filtro o a cercare un’altra parola.',
-            compact: true,
-            actions: [
-              OutlinedButton(
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _query = '';
-                    _statusFilter = null;
-                    _listFilter = null;
-                  });
-                },
-                child: const Text('Azzera filtri'),
-              ),
-            ],
+          Center(
+            child: EmptyState(
+              icon: Icons.filter_alt_off_rounded,
+              title: 'Nessun titolo corrisponde',
+              message: 'Prova a cambiare filtro o a cercare un’altra parola.',
+              compact: true,
+              actions: [
+                OutlinedButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      _query = '';
+                      _statusFilter = null;
+                      _listFilter = null;
+                    });
+                  },
+                  child: const Text('Azzera filtri'),
+                ),
+              ],
+            ),
           )
         else
           LayoutBuilder(

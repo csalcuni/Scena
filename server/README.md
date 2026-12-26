@@ -55,10 +55,12 @@ rimosso.
 ### Email e codici OTP
 
 La registrazione invia un codice a 6 cifre valido 10 minuti (max 5 tentativi,
-reinviabile). Al momento non c'è un provider email configurato: il codice viene
-stampato nei log del backend (`[mail] codice OTP per ...`). L'invio vero si
-aggiungerà sostituendo `sendOtpEmail` in `server/src/mail.js` (Resend, Brevo,
-SMTP…), senza cambiare il flusso.
+reinviabile). L'invio passa da Resend (`POST https://api.resend.com/emails`)
+tramite `sendOtpEmail` in `server/src/mail.js`: servono `RESEND_API_KEY` e
+`MAIL_FROM` nel `.env` (es. `Scena <noreply@scena.mov>`), con dominio
+verificato su Resend (record DKIM, SPF CNAME e DMARC nel DNS). Senza queste
+variabili il codice viene stampato nei log del backend (`[mail] codice OTP per
+...`), comodo in sviluppo. Il flusso di registrazione non cambia.
 
 Su iOS in sviluppo usa un hostname locale (per esempio
 `http://nome-del-mac.local:8788`): `NSAllowsLocalNetworking` copre i domini
@@ -83,7 +85,7 @@ proprie voci, ma è meglio un account dedicato.
 
 | Metodo | Rotta | Auth | Note |
 | --- | --- | --- | --- |
-| GET | `/v1/health` | no | stato servizio, database, TMDB configurato |
+| GET | `/v1/health` | no | stato servizio, database, TMDB e mail configurati |
 | POST | `/v1/auth/login` | no | `{email, password}` → `{token, expiresAt, user}` |
 | POST | `/v1/auth/register` | no | `{email, password}` → `202`; invia l'OTP, `409 email_already_registered` |
 | POST | `/v1/auth/resend-code` | no | `{email}` → `202`; reinvia l'OTP se c'è una richiesta in attesa |
@@ -150,6 +152,8 @@ prefissi propri per non collidere con `PORT`/`HOST`/`ALLOWED_ORIGIN` del proxy.
 | `SCENA_TMDB_CACHE_TTL_MINUTES` | `360` | ricerca e scoperta |
 | `SCENA_TMDB_DETAIL_CACHE_TTL_MINUTES` | `1440` | dettagli, generi, configurazione |
 | `TMDB_BEARER_TOKEN` / `TMDB_API_KEY` | — | condivise col proxy |
+| `RESEND_API_KEY` | — | API key Resend (Sending access); senza chiave l'OTP finisce nei log |
+| `MAIL_FROM` | — | mittente verificato su Resend, es. `Scena <noreply@scena.mov>` |
 
 ## Sicurezza
 

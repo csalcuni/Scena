@@ -32,6 +32,8 @@ const config = {
     process.env.SCENA_TMDB_DETAIL_CACHE_TTL_MINUTES,
     1440,
   ),
+  resendApiKey: trimmed(process.env.RESEND_API_KEY),
+  mailFrom: trimmed(process.env.MAIL_FROM),
   userAgent: 'Scena-Server/0.1',
 };
 
@@ -49,6 +51,14 @@ function requireDatabaseUrl() {
 /** Vero se TMDB è configurato: senza credenziale il proxy risponde 503. */
 function hasTmdbCredentials() {
   return Boolean(config.tmdbBearerToken || config.tmdbApiKey);
+}
+
+/**
+ * Vero se l'invio email transazionale (Resend) è configurato. Senza chiave o
+ * mittente l'OTP viene stampato nei log, utile in sviluppo.
+ */
+function hasMailProvider() {
+  return Boolean(config.resendApiKey && config.mailFrom);
 }
 
 function loadDotEnv(file) {
@@ -78,4 +88,4 @@ function listFrom(value, fallback) {
   return entries.length > 0 ? entries : fallback;
 }
 
-module.exports = { config, requireDatabaseUrl, hasTmdbCredentials };
+module.exports = { config, requireDatabaseUrl, hasTmdbCredentials, hasMailProvider };
