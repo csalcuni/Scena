@@ -146,6 +146,10 @@ class TmdbApiClient {
     return _get('tv/$id', queryParameters: {'append_to_response': 'credits'});
   }
 
+  Future<Map<String, dynamic>> personCombinedCredits(int id) {
+    return _get('person/$id/combined_credits');
+  }
+
   Future<Map<String, dynamic>> genres(String mediaType) {
     return _get('genre/$mediaType/list');
   }

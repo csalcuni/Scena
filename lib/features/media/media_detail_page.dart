@@ -164,6 +164,19 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
     }
   }
 
+  void _openPerson(Person person, PersonCreditRole role) {
+    final name = person.name.trim();
+    final uri = Uri(
+      path: '/person/${person.id}',
+      queryParameters: {
+        'role': role.name,
+        if (name.isNotEmpty) 'name': name,
+        if (person.profilePath != null) 'profile': person.profilePath,
+      },
+    );
+    context.push(uri.toString());
+  }
+
   void _showPosterViewer(MediaItem media) {
     showDialog<void>(
       context: context,
@@ -392,6 +405,10 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
                                     imageHeight: _personImageHeight(context),
                                     height: _personImageHeight(context) +
                                         _directorTextHeight,
+                                    onTap: () => _openPerson(
+                                      person,
+                                      PersonCreditRole.director,
+                                    ),
                                   ),
                               ],
                             ),
@@ -401,7 +418,11 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
                           const SizedBox(height: 24),
                           _Section(
                             title: 'Cast',
-                            child: _CastRow(members: details.cast),
+                            child: _CastRow(
+                              members: details.cast,
+                              onPersonTap: (member) =>
+                                  _openPerson(member, PersonCreditRole.cast),
+                            ),
                           ),
                         ],
                         const SizedBox(height: 32),
@@ -419,9 +440,10 @@ class _MediaDetailPageState extends ConsumerState<MediaDetailPage> {
 }
 
 class _CastRow extends StatefulWidget {
-  const _CastRow({required this.members});
+  const _CastRow({required this.members, required this.onPersonTap});
 
   final List<CastMember> members;
+  final ValueChanged<CastMember> onPersonTap;
 
   @override
   State<_CastRow> createState() => _CastRowState();
@@ -458,6 +480,7 @@ class _CastRowState extends State<_CastRow> {
             width: width,
             imageHeight: imageHeight,
             height: cardHeight,
+            onTap: () => widget.onPersonTap(member),
           );
         },
       ),
@@ -492,6 +515,7 @@ class _PersonCard extends StatelessWidget {
     required this.width,
     required this.height,
     required this.imageHeight,
+    required this.onTap,
     this.character,
     this.profilePath,
   });
@@ -502,6 +526,7 @@ class _PersonCard extends StatelessWidget {
   final double width;
   final double height;
   final double imageHeight;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -512,47 +537,50 @@ class _PersonCard extends StatelessWidget {
       height: height,
       child: Card(
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PersonPortrait(
-              profilePath: profilePath,
-              width: width,
-              height: imageHeight,
-              borderRadius: 0,
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
-                    ),
-                    if (characterText != null && characterText.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PersonPortrait(
+                profilePath: profilePath,
+                width: width,
+                height: imageHeight,
+                borderRadius: 0,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        characterText,
+                        name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          height: 1.25,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
                         ),
                       ),
+                      if (characterText != null && characterText.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          characterText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -23,6 +23,12 @@ abstract interface class MediaRepository {
     required int tmdbId,
   });
 
+  /// Film e serie legati a una persona, dal più recente al più vecchio.
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  });
+
   Future<List<Genre>> getGenres(MediaType type);
 
   Future<ImageConfig> getImageConfig();

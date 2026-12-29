@@ -38,11 +38,13 @@ test('le rotte TMDB ammesse sono quelle del proxy', () => {
     'genre/movie/list',
     'genre/tv/list',
     'configuration',
+    'person/500/combined_credits',
   ];
   for (const route of allowed) assert.ok(isAllowedRoute(route), route);
 
   const denied = [
     'search/person',
+    'person/500',
     'movie/693134/credits',
     'trending/movie/day',
     '',

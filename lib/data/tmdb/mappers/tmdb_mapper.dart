@@ -112,6 +112,60 @@ abstract final class TmdbMapper {
     );
   }
 
+  static List<MediaItem> personCredits(
+    TmdbCombinedCreditsResponse response,
+    PersonCreditRole role,
+  ) {
+    final credits = role == PersonCreditRole.cast
+        ? response.cast
+        : response.crew.where((credit) {
+            final job = credit.job.toLowerCase();
+            return job == 'director' || job == 'creator';
+          });
+    final byKey = <String, MediaItem>{};
+    for (final credit in credits) {
+      final mediaType = switch (credit.mediaType) {
+        'movie' => MediaType.movie,
+        'tv' => MediaType.tv,
+        _ => null,
+      };
+      if (mediaType == null) continue;
+      final isTv = mediaType == MediaType.tv;
+      final title = isTv ? credit.name : credit.title;
+      final originalTitle =
+          isTv ? credit.originalName : credit.originalTitle;
+      final media = MediaItem(
+        tmdbId: credit.id,
+        mediaType: mediaType,
+        title: title.isEmpty ? originalTitle : title,
+        originalTitle: originalTitle,
+        posterPath: credit.posterPath,
+        backdropPath: credit.backdropPath,
+        overview: credit.overview,
+        releaseDate: _parseDate(
+          isTv ? credit.firstAirDate : credit.releaseDate,
+        ),
+        genres: GenreCatalog.byIds(credit.genreIds),
+        tmdbVoteAverage: credit.voteAverage,
+        isAdult: credit.adult,
+      );
+      byKey.putIfAbsent(media.key, () => media);
+    }
+    final items = byKey.values.toList(growable: false)
+      ..sort((a, b) {
+        final aDate = a.releaseDate;
+        final bDate = b.releaseDate;
+        if (aDate == null && bDate == null) {
+          return a.title.compareTo(b.title);
+        }
+        if (aDate == null) return 1;
+        if (bDate == null) return -1;
+        final byDate = bDate.compareTo(aDate);
+        return byDate == 0 ? a.title.compareTo(b.title) : byDate;
+      });
+    return items;
+  }
+
   static List<Genre> genresFromResponse(TmdbGenreResponse response) {
     return response.genres
         .map((genre) => Genre(id: genre.id, name: genre.name))
@@ -140,6 +194,7 @@ abstract final class TmdbMapper {
         .take(8)
         .map(
           (member) => CastMember(
+            id: member.id,
             name: member.name,
             character: member.character,
             profilePath: member.profilePath,
@@ -155,6 +210,7 @@ abstract final class TmdbMapper {
           .where((member) => member.job.toLowerCase() == 'director')
           .map(
             (member) => Person(
+              id: member.id,
               name: member.name,
               profilePath: member.profilePath,
             ),
@@ -165,6 +221,7 @@ abstract final class TmdbMapper {
   static List<Person> _tvDirectors(TmdbTvDetails dto) {
     final creators = dto.createdBy.map(
       (creator) => Person(
+        id: creator.id,
         name: creator.name,
         profilePath: creator.profilePath,
       ),
@@ -185,6 +242,7 @@ abstract final class TmdbMapper {
       } else if (existing.profilePath == null &&
           person.profilePath != null) {
         byName[name] = Person(
+          id: existing.id,
           name: existing.name,
           profilePath: person.profilePath,
         );

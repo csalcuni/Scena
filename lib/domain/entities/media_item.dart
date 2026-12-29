@@ -149,15 +149,23 @@ class MediaItem {
   }
 }
 
-class Person {
-  const Person({required this.name, this.profilePath});
+enum PersonCreditRole { cast, director }
 
+class Person {
+  const Person({
+    required this.id,
+    required this.name,
+    this.profilePath,
+  });
+
+  final int id;
   final String name;
   final String? profilePath;
 }
 
 class CastMember extends Person {
   const CastMember({
+    required super.id,
     required super.name,
     this.character,
     super.profilePath,

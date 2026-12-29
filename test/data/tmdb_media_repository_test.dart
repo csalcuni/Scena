@@ -4,6 +4,7 @@ import 'package:scena/data/tmdb/datasources/tmdb_api_client.dart';
 import 'package:scena/data/tmdb/datasources/tmdb_cache_store.dart';
 import 'package:scena/data/tmdb/repositories/tmdb_media_repository.dart';
 import 'package:scena/domain/entities/enums.dart';
+import 'package:scena/domain/entities/media_item.dart';
 
 Map<String, dynamic> _movie(int id, {String? poster = '/poster.jpg'}) {
   return {
@@ -36,17 +37,50 @@ Map<String, dynamic> _movieDetails(int id, {String? poster = '/poster.jpg'}) {
 void main() {
   late List<int> requestedPages;
   late List<int> requestedDetails;
+  late List<int> requestedPersonCredits;
   late Map<int, String?> detailPosters;
   late TmdbMediaRepository repository;
 
   setUp(() {
     requestedPages = [];
     requestedDetails = [];
+    requestedPersonCredits = [];
     detailPosters = {};
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test/'));
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          final personMatch = RegExp(
+            r'^person/(\d+)/combined_credits$',
+          ).firstMatch(options.path);
+          if (personMatch != null) {
+            requestedPersonCredits.add(int.parse(personMatch.group(1)!));
+            handler.resolve(
+              Response<Map<String, dynamic>>(
+                requestOptions: options,
+                data: {
+                  'cast': [
+                    {
+                      'id': 1,
+                      'media_type': 'movie',
+                      'title': 'Più vecchio',
+                      'release_date': '2000-01-01',
+                    },
+                    {
+                      'id': 2,
+                      'media_type': 'tv',
+                      'name': 'Più recente',
+                      'first_air_date': '2024-01-01',
+                    },
+                  ],
+                  'crew': <Map<String, dynamic>>[],
+                },
+                statusCode: 200,
+              ),
+            );
+            return;
+          }
+
           final detailMatch = RegExp(r'^movie/(\d+)$').firstMatch(options.path);
           if (detailMatch != null) {
             final id = int.parse(detailMatch.group(1)!);
@@ -138,5 +172,15 @@ void main() {
       isTrue,
     );
     expect(requestedPages, [1, 2]);
+  });
+
+  test('i crediti della persona vengono letti dal proxy e ordinati', () async {
+    final credits = await repository.getPersonCredits(
+      personId: 55,
+      role: PersonCreditRole.cast,
+    );
+
+    expect(credits.map((item) => item.tmdbId), [2, 1]);
+    expect(requestedPersonCredits, [55]);
   });
 }

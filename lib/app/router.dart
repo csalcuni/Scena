@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/config/app_config.dart';
+import '../domain/entities/media_item.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
 import '../features/auth/verify_registration_page.dart';
@@ -12,6 +13,7 @@ import '../features/home/home_page.dart';
 import '../features/landing/landing_page.dart';
 import '../features/library/library_page.dart';
 import '../features/media/media_detail_page.dart';
+import '../features/media/person_credits_page.dart';
 import '../features/onboarding/onboarding_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/settings_page.dart';
@@ -116,6 +118,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             typeValue: state.pathParameters['type'] ?? 'movie',
             tmdbId:
                 int.tryParse(state.pathParameters['tmdbId'] ?? '') ?? 0,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/person/:personId',
+        name: 'person',
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          return PersonCreditsPage(
+            personId: int.tryParse(state.pathParameters['personId'] ?? '') ?? 0,
+            role: query['role'] == PersonCreditRole.director.name
+                ? PersonCreditRole.director
+                : PersonCreditRole.cast,
+            personName: query['name'] ?? '',
+            profilePath: query['profile'],
           );
         },
       ),

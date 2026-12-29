@@ -18,7 +18,8 @@ const { requireSession } = require('../auth/sessions');
 const tmdbCache = require('../tmdb/cache');
 const tmdb = require('../tmdb/client');
 
-const DETAIL_ROUTE = /^(movie|tv)\/\d+$|^genre\/(movie|tv)\/list$|^configuration$/;
+const DETAIL_ROUTE =
+  /^(movie|tv)\/\d+$|^person\/\d+\/combined_credits$|^genre\/(movie|tv)\/list$|^configuration$/;
 
 async function tmdbProxy({ request, response, url, params }) {
   await requireSession(bearerToken(request));

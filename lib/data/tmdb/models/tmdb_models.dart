@@ -127,6 +127,42 @@ abstract class TmdbCredits with _$TmdbCredits {
 }
 
 @freezed
+abstract class TmdbPersonCredit with _$TmdbPersonCredit {
+  const factory TmdbPersonCredit({
+    required int id,
+    @JsonKey(name: 'media_type') @Default('') String mediaType,
+    @Default('') String title,
+    @JsonKey(name: 'original_title') @Default('') String originalTitle,
+    @Default('') String name,
+    @JsonKey(name: 'original_name') @Default('') String originalName,
+    @JsonKey(name: 'poster_path') String? posterPath,
+    @JsonKey(name: 'backdrop_path') String? backdropPath,
+    @Default('') String overview,
+    @JsonKey(name: 'release_date') @Default('') String releaseDate,
+    @JsonKey(name: 'first_air_date') @Default('') String firstAirDate,
+    @JsonKey(name: 'genre_ids') @Default(<int>[]) List<int> genreIds,
+    @JsonKey(name: 'vote_average') @Default(0) double voteAverage,
+    @Default(false) bool adult,
+    @Default('') String job,
+    String? character,
+  }) = _TmdbPersonCredit;
+
+  factory TmdbPersonCredit.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonCreditFromJson(json);
+}
+
+@freezed
+abstract class TmdbCombinedCreditsResponse with _$TmdbCombinedCreditsResponse {
+  const factory TmdbCombinedCreditsResponse({
+    @Default(<TmdbPersonCredit>[]) List<TmdbPersonCredit> cast,
+    @Default(<TmdbPersonCredit>[]) List<TmdbPersonCredit> crew,
+  }) = _TmdbCombinedCreditsResponse;
+
+  factory TmdbCombinedCreditsResponse.fromJson(Map<String, dynamic> json) =>
+      _$TmdbCombinedCreditsResponseFromJson(json);
+}
+
+@freezed
 abstract class TmdbMovieDetails with _$TmdbMovieDetails {
   const factory TmdbMovieDetails({
     required int id,

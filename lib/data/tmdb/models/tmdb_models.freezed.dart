@@ -2585,6 +2585,612 @@ as List<TmdbCrewMember>,
 
 
 /// @nodoc
+mixin _$TmdbPersonCredit {
+
+ int get id;@JsonKey(name: 'media_type') String get mediaType; String get title;@JsonKey(name: 'original_title') String get originalTitle; String get name;@JsonKey(name: 'original_name') String get originalName;@JsonKey(name: 'poster_path') String? get posterPath;@JsonKey(name: 'backdrop_path') String? get backdropPath; String get overview;@JsonKey(name: 'release_date') String get releaseDate;@JsonKey(name: 'first_air_date') String get firstAirDate;@JsonKey(name: 'genre_ids') List<int> get genreIds;@JsonKey(name: 'vote_average') double get voteAverage; bool get adult; String get job; String? get character;
+/// Create a copy of TmdbPersonCredit
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TmdbPersonCreditCopyWith<TmdbPersonCredit> get copyWith => _$TmdbPersonCreditCopyWithImpl<TmdbPersonCredit>(this as TmdbPersonCredit, _$identity);
+
+  /// Serializes this TmdbPersonCredit to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TmdbPersonCredit;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TmdbPersonCredit&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.originalTitle, _this.originalTitle) || other.originalTitle == _this.originalTitle)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.originalName, _this.originalName) || other.originalName == _this.originalName)&&(identical(other.posterPath, _this.posterPath) || other.posterPath == _this.posterPath)&&(identical(other.backdropPath, _this.backdropPath) || other.backdropPath == _this.backdropPath)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&(identical(other.releaseDate, _this.releaseDate) || other.releaseDate == _this.releaseDate)&&(identical(other.firstAirDate, _this.firstAirDate) || other.firstAirDate == _this.firstAirDate)&&const DeepCollectionEquality().equals(other.genreIds, _this.genreIds)&&(identical(other.voteAverage, _this.voteAverage) || other.voteAverage == _this.voteAverage)&&(identical(other.adult, _this.adult) || other.adult == _this.adult)&&(identical(other.job, _this.job) || other.job == _this.job)&&(identical(other.character, _this.character) || other.character == _this.character));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TmdbPersonCredit;
+  return Object.hash(runtimeType,_this.id,_this.mediaType,_this.title,_this.originalTitle,_this.name,_this.originalName,_this.posterPath,_this.backdropPath,_this.overview,_this.releaseDate,_this.firstAirDate,const DeepCollectionEquality().hash(_this.genreIds),_this.voteAverage,_this.adult,_this.job,_this.character);
+}
+
+@override
+String toString() {
+  final _this = this as TmdbPersonCredit;
+  return 'TmdbPersonCredit(id: ${_this.id}, mediaType: ${_this.mediaType}, title: ${_this.title}, originalTitle: ${_this.originalTitle}, name: ${_this.name}, originalName: ${_this.originalName}, posterPath: ${_this.posterPath}, backdropPath: ${_this.backdropPath}, overview: ${_this.overview}, releaseDate: ${_this.releaseDate}, firstAirDate: ${_this.firstAirDate}, genreIds: ${_this.genreIds}, voteAverage: ${_this.voteAverage}, adult: ${_this.adult}, job: ${_this.job}, character: ${_this.character})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TmdbPersonCreditCopyWith<$Res>  {
+  factory $TmdbPersonCreditCopyWith(TmdbPersonCredit value, $Res Function(TmdbPersonCredit) _then) = _$TmdbPersonCreditCopyWithImpl;
+@useResult
+$Res call({
+ int id,@JsonKey(name: 'media_type') String mediaType, String title,@JsonKey(name: 'original_title') String originalTitle, String name,@JsonKey(name: 'original_name') String originalName,@JsonKey(name: 'poster_path') String? posterPath,@JsonKey(name: 'backdrop_path') String? backdropPath, String overview,@JsonKey(name: 'release_date') String releaseDate,@JsonKey(name: 'first_air_date') String firstAirDate,@JsonKey(name: 'genre_ids') List<int> genreIds,@JsonKey(name: 'vote_average') double voteAverage, bool adult, String job, String? character
+});
+
+
+
+
+}
+/// @nodoc
+class _$TmdbPersonCreditCopyWithImpl<$Res>
+    implements $TmdbPersonCreditCopyWith<$Res> {
+  _$TmdbPersonCreditCopyWithImpl(this._self, this._then);
+
+  final TmdbPersonCredit _self;
+  final $Res Function(TmdbPersonCredit) _then;
+
+/// Create a copy of TmdbPersonCredit
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? mediaType = null,Object? title = null,Object? originalTitle = null,Object? name = null,Object? originalName = null,Object? posterPath = freezed,Object? backdropPath = freezed,Object? overview = null,Object? releaseDate = null,Object? firstAirDate = null,Object? genreIds = null,Object? voteAverage = null,Object? adult = null,Object? job = null,Object? character = freezed,}) {
+  return _then(TmdbPersonCredit(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,mediaType: null == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,originalTitle: null == originalTitle ? _self.originalTitle : originalTitle // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,originalName: null == originalName ? _self.originalName : originalName // ignore: cast_nullable_to_non_nullable
+as String,posterPath: freezed == posterPath ? _self.posterPath : posterPath // ignore: cast_nullable_to_non_nullable
+as String?,backdropPath: freezed == backdropPath ? _self.backdropPath : backdropPath // ignore: cast_nullable_to_non_nullable
+as String?,overview: null == overview ? _self.overview : overview // ignore: cast_nullable_to_non_nullable
+as String,releaseDate: null == releaseDate ? _self.releaseDate : releaseDate // ignore: cast_nullable_to_non_nullable
+as String,firstAirDate: null == firstAirDate ? _self.firstAirDate : firstAirDate // ignore: cast_nullable_to_non_nullable
+as String,genreIds: null == genreIds ? _self.genreIds : genreIds // ignore: cast_nullable_to_non_nullable
+as List<int>,voteAverage: null == voteAverage ? _self.voteAverage : voteAverage // ignore: cast_nullable_to_non_nullable
+as double,adult: null == adult ? _self.adult : adult // ignore: cast_nullable_to_non_nullable
+as bool,job: null == job ? _self.job : job // ignore: cast_nullable_to_non_nullable
+as String,character: freezed == character ? _self.character : character // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TmdbPersonCredit].
+extension TmdbPersonCreditPatterns on TmdbPersonCredit {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TmdbPersonCredit value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TmdbPersonCredit() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TmdbPersonCredit value)  $default,){
+final _that = this;
+switch (_that) {
+case _TmdbPersonCredit():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TmdbPersonCredit value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TmdbPersonCredit() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'media_type')  String mediaType,  String title, @JsonKey(name: 'original_title')  String originalTitle,  String name, @JsonKey(name: 'original_name')  String originalName, @JsonKey(name: 'poster_path')  String? posterPath, @JsonKey(name: 'backdrop_path')  String? backdropPath,  String overview, @JsonKey(name: 'release_date')  String releaseDate, @JsonKey(name: 'first_air_date')  String firstAirDate, @JsonKey(name: 'genre_ids')  List<int> genreIds, @JsonKey(name: 'vote_average')  double voteAverage,  bool adult,  String job,  String? character)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TmdbPersonCredit() when $default != null:
+return $default(_that.id,_that.mediaType,_that.title,_that.originalTitle,_that.name,_that.originalName,_that.posterPath,_that.backdropPath,_that.overview,_that.releaseDate,_that.firstAirDate,_that.genreIds,_that.voteAverage,_that.adult,_that.job,_that.character);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'media_type')  String mediaType,  String title, @JsonKey(name: 'original_title')  String originalTitle,  String name, @JsonKey(name: 'original_name')  String originalName, @JsonKey(name: 'poster_path')  String? posterPath, @JsonKey(name: 'backdrop_path')  String? backdropPath,  String overview, @JsonKey(name: 'release_date')  String releaseDate, @JsonKey(name: 'first_air_date')  String firstAirDate, @JsonKey(name: 'genre_ids')  List<int> genreIds, @JsonKey(name: 'vote_average')  double voteAverage,  bool adult,  String job,  String? character)  $default,) {final _that = this;
+switch (_that) {
+case _TmdbPersonCredit():
+return $default(_that.id,_that.mediaType,_that.title,_that.originalTitle,_that.name,_that.originalName,_that.posterPath,_that.backdropPath,_that.overview,_that.releaseDate,_that.firstAirDate,_that.genreIds,_that.voteAverage,_that.adult,_that.job,_that.character);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'media_type')  String mediaType,  String title, @JsonKey(name: 'original_title')  String originalTitle,  String name, @JsonKey(name: 'original_name')  String originalName, @JsonKey(name: 'poster_path')  String? posterPath, @JsonKey(name: 'backdrop_path')  String? backdropPath,  String overview, @JsonKey(name: 'release_date')  String releaseDate, @JsonKey(name: 'first_air_date')  String firstAirDate, @JsonKey(name: 'genre_ids')  List<int> genreIds, @JsonKey(name: 'vote_average')  double voteAverage,  bool adult,  String job,  String? character)?  $default,) {final _that = this;
+switch (_that) {
+case _TmdbPersonCredit() when $default != null:
+return $default(_that.id,_that.mediaType,_that.title,_that.originalTitle,_that.name,_that.originalName,_that.posterPath,_that.backdropPath,_that.overview,_that.releaseDate,_that.firstAirDate,_that.genreIds,_that.voteAverage,_that.adult,_that.job,_that.character);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TmdbPersonCredit implements TmdbPersonCredit {
+  const _TmdbPersonCredit({required this.id, @JsonKey(name: 'media_type') this.mediaType = '', this.title = '', @JsonKey(name: 'original_title') this.originalTitle = '', this.name = '', @JsonKey(name: 'original_name') this.originalName = '', @JsonKey(name: 'poster_path') this.posterPath, @JsonKey(name: 'backdrop_path') this.backdropPath, this.overview = '', @JsonKey(name: 'release_date') this.releaseDate = '', @JsonKey(name: 'first_air_date') this.firstAirDate = '', @JsonKey(name: 'genre_ids')  List<int> genreIds = const <int>[], @JsonKey(name: 'vote_average') this.voteAverage = 0, this.adult = false, this.job = '', this.character}): _genreIds = genreIds;
+  factory _TmdbPersonCredit.fromJson(Map<String, dynamic> json) => _$TmdbPersonCreditFromJson(json);
+
+@override final  int id;
+@override@JsonKey(name: 'media_type') final  String mediaType;
+@override@JsonKey() final  String title;
+@override@JsonKey(name: 'original_title') final  String originalTitle;
+@override@JsonKey() final  String name;
+@override@JsonKey(name: 'original_name') final  String originalName;
+@override@JsonKey(name: 'poster_path') final  String? posterPath;
+@override@JsonKey(name: 'backdrop_path') final  String? backdropPath;
+@override@JsonKey() final  String overview;
+@override@JsonKey(name: 'release_date') final  String releaseDate;
+@override@JsonKey(name: 'first_air_date') final  String firstAirDate;
+ final  List<int> _genreIds;
+@override@JsonKey(name: 'genre_ids') List<int> get genreIds {
+  if (_genreIds is EqualUnmodifiableListView) return _genreIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_genreIds);
+}
+
+@override@JsonKey(name: 'vote_average') final  double voteAverage;
+@override@JsonKey() final  bool adult;
+@override@JsonKey() final  String job;
+@override final  String? character;
+
+/// Create a copy of TmdbPersonCredit
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TmdbPersonCreditCopyWith<_TmdbPersonCredit> get copyWith => __$TmdbPersonCreditCopyWithImpl<_TmdbPersonCredit>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TmdbPersonCreditToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TmdbPersonCredit&&(identical(other.id, id) || other.id == id)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&(identical(other.title, title) || other.title == title)&&(identical(other.originalTitle, originalTitle) || other.originalTitle == originalTitle)&&(identical(other.name, name) || other.name == name)&&(identical(other.originalName, originalName) || other.originalName == originalName)&&(identical(other.posterPath, posterPath) || other.posterPath == posterPath)&&(identical(other.backdropPath, backdropPath) || other.backdropPath == backdropPath)&&(identical(other.overview, overview) || other.overview == overview)&&(identical(other.releaseDate, releaseDate) || other.releaseDate == releaseDate)&&(identical(other.firstAirDate, firstAirDate) || other.firstAirDate == firstAirDate)&&const DeepCollectionEquality().equals(other.genreIds, _genreIds)&&(identical(other.voteAverage, voteAverage) || other.voteAverage == voteAverage)&&(identical(other.adult, adult) || other.adult == adult)&&(identical(other.job, job) || other.job == job)&&(identical(other.character, character) || other.character == character));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,mediaType,title,originalTitle,name,originalName,posterPath,backdropPath,overview,releaseDate,firstAirDate,const DeepCollectionEquality().hash(_genreIds),voteAverage,adult,job,character);
+}
+
+@override
+String toString() {
+    return 'TmdbPersonCredit(id: $id, mediaType: $mediaType, title: $title, originalTitle: $originalTitle, name: $name, originalName: $originalName, posterPath: $posterPath, backdropPath: $backdropPath, overview: $overview, releaseDate: $releaseDate, firstAirDate: $firstAirDate, genreIds: $genreIds, voteAverage: $voteAverage, adult: $adult, job: $job, character: $character)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TmdbPersonCreditCopyWith<$Res> implements $TmdbPersonCreditCopyWith<$Res> {
+  factory _$TmdbPersonCreditCopyWith(_TmdbPersonCredit value, $Res Function(_TmdbPersonCredit) _then) = __$TmdbPersonCreditCopyWithImpl;
+@override @useResult
+$Res call({
+ int id,@JsonKey(name: 'media_type') String mediaType, String title,@JsonKey(name: 'original_title') String originalTitle, String name,@JsonKey(name: 'original_name') String originalName,@JsonKey(name: 'poster_path') String? posterPath,@JsonKey(name: 'backdrop_path') String? backdropPath, String overview,@JsonKey(name: 'release_date') String releaseDate,@JsonKey(name: 'first_air_date') String firstAirDate,@JsonKey(name: 'genre_ids') List<int> genreIds,@JsonKey(name: 'vote_average') double voteAverage, bool adult, String job, String? character
+});
+
+
+
+
+}
+/// @nodoc
+class __$TmdbPersonCreditCopyWithImpl<$Res>
+    implements _$TmdbPersonCreditCopyWith<$Res> {
+  __$TmdbPersonCreditCopyWithImpl(this._self, this._then);
+
+  final _TmdbPersonCredit _self;
+  final $Res Function(_TmdbPersonCredit) _then;
+
+/// Create a copy of TmdbPersonCredit
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? mediaType = null,Object? title = null,Object? originalTitle = null,Object? name = null,Object? originalName = null,Object? posterPath = freezed,Object? backdropPath = freezed,Object? overview = null,Object? releaseDate = null,Object? firstAirDate = null,Object? genreIds = null,Object? voteAverage = null,Object? adult = null,Object? job = null,Object? character = freezed,}) {
+  return _then(_TmdbPersonCredit(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,mediaType: null == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,originalTitle: null == originalTitle ? _self.originalTitle : originalTitle // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,originalName: null == originalName ? _self.originalName : originalName // ignore: cast_nullable_to_non_nullable
+as String,posterPath: freezed == posterPath ? _self.posterPath : posterPath // ignore: cast_nullable_to_non_nullable
+as String?,backdropPath: freezed == backdropPath ? _self.backdropPath : backdropPath // ignore: cast_nullable_to_non_nullable
+as String?,overview: null == overview ? _self.overview : overview // ignore: cast_nullable_to_non_nullable
+as String,releaseDate: null == releaseDate ? _self.releaseDate : releaseDate // ignore: cast_nullable_to_non_nullable
+as String,firstAirDate: null == firstAirDate ? _self.firstAirDate : firstAirDate // ignore: cast_nullable_to_non_nullable
+as String,genreIds: null == genreIds ? _self._genreIds : genreIds // ignore: cast_nullable_to_non_nullable
+as List<int>,voteAverage: null == voteAverage ? _self.voteAverage : voteAverage // ignore: cast_nullable_to_non_nullable
+as double,adult: null == adult ? _self.adult : adult // ignore: cast_nullable_to_non_nullable
+as bool,job: null == job ? _self.job : job // ignore: cast_nullable_to_non_nullable
+as String,character: freezed == character ? _self.character : character // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TmdbCombinedCreditsResponse {
+
+ List<TmdbPersonCredit> get cast; List<TmdbPersonCredit> get crew;
+/// Create a copy of TmdbCombinedCreditsResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TmdbCombinedCreditsResponseCopyWith<TmdbCombinedCreditsResponse> get copyWith => _$TmdbCombinedCreditsResponseCopyWithImpl<TmdbCombinedCreditsResponse>(this as TmdbCombinedCreditsResponse, _$identity);
+
+  /// Serializes this TmdbCombinedCreditsResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TmdbCombinedCreditsResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TmdbCombinedCreditsResponse&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&const DeepCollectionEquality().equals(other.crew, _this.crew));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TmdbCombinedCreditsResponse;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.cast),const DeepCollectionEquality().hash(_this.crew));
+}
+
+@override
+String toString() {
+  final _this = this as TmdbCombinedCreditsResponse;
+  return 'TmdbCombinedCreditsResponse(cast: ${_this.cast}, crew: ${_this.crew})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TmdbCombinedCreditsResponseCopyWith<$Res>  {
+  factory $TmdbCombinedCreditsResponseCopyWith(TmdbCombinedCreditsResponse value, $Res Function(TmdbCombinedCreditsResponse) _then) = _$TmdbCombinedCreditsResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<TmdbPersonCredit> cast, List<TmdbPersonCredit> crew
+});
+
+
+
+
+}
+/// @nodoc
+class _$TmdbCombinedCreditsResponseCopyWithImpl<$Res>
+    implements $TmdbCombinedCreditsResponseCopyWith<$Res> {
+  _$TmdbCombinedCreditsResponseCopyWithImpl(this._self, this._then);
+
+  final TmdbCombinedCreditsResponse _self;
+  final $Res Function(TmdbCombinedCreditsResponse) _then;
+
+/// Create a copy of TmdbCombinedCreditsResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? cast = null,Object? crew = null,}) {
+  return _then(TmdbCombinedCreditsResponse(
+cast: null == cast ? _self.cast : cast // ignore: cast_nullable_to_non_nullable
+as List<TmdbPersonCredit>,crew: null == crew ? _self.crew : crew // ignore: cast_nullable_to_non_nullable
+as List<TmdbPersonCredit>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TmdbCombinedCreditsResponse].
+extension TmdbCombinedCreditsResponsePatterns on TmdbCombinedCreditsResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TmdbCombinedCreditsResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TmdbCombinedCreditsResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TmdbCombinedCreditsResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TmdbPersonCredit> cast,  List<TmdbPersonCredit> crew)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse() when $default != null:
+return $default(_that.cast,_that.crew);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TmdbPersonCredit> cast,  List<TmdbPersonCredit> crew)  $default,) {final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse():
+return $default(_that.cast,_that.crew);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TmdbPersonCredit> cast,  List<TmdbPersonCredit> crew)?  $default,) {final _that = this;
+switch (_that) {
+case _TmdbCombinedCreditsResponse() when $default != null:
+return $default(_that.cast,_that.crew);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TmdbCombinedCreditsResponse implements TmdbCombinedCreditsResponse {
+  const _TmdbCombinedCreditsResponse({ List<TmdbPersonCredit> cast = const <TmdbPersonCredit>[],  List<TmdbPersonCredit> crew = const <TmdbPersonCredit>[]}): _cast = cast,_crew = crew;
+  factory _TmdbCombinedCreditsResponse.fromJson(Map<String, dynamic> json) => _$TmdbCombinedCreditsResponseFromJson(json);
+
+ final  List<TmdbPersonCredit> _cast;
+@override@JsonKey() List<TmdbPersonCredit> get cast {
+  if (_cast is EqualUnmodifiableListView) return _cast;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_cast);
+}
+
+ final  List<TmdbPersonCredit> _crew;
+@override@JsonKey() List<TmdbPersonCredit> get crew {
+  if (_crew is EqualUnmodifiableListView) return _crew;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_crew);
+}
+
+
+/// Create a copy of TmdbCombinedCreditsResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TmdbCombinedCreditsResponseCopyWith<_TmdbCombinedCreditsResponse> get copyWith => __$TmdbCombinedCreditsResponseCopyWithImpl<_TmdbCombinedCreditsResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TmdbCombinedCreditsResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TmdbCombinedCreditsResponse&&const DeepCollectionEquality().equals(other.cast, _cast)&&const DeepCollectionEquality().equals(other.crew, _crew));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_cast),const DeepCollectionEquality().hash(_crew));
+}
+
+@override
+String toString() {
+    return 'TmdbCombinedCreditsResponse(cast: $cast, crew: $crew)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TmdbCombinedCreditsResponseCopyWith<$Res> implements $TmdbCombinedCreditsResponseCopyWith<$Res> {
+  factory _$TmdbCombinedCreditsResponseCopyWith(_TmdbCombinedCreditsResponse value, $Res Function(_TmdbCombinedCreditsResponse) _then) = __$TmdbCombinedCreditsResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<TmdbPersonCredit> cast, List<TmdbPersonCredit> crew
+});
+
+
+
+
+}
+/// @nodoc
+class __$TmdbCombinedCreditsResponseCopyWithImpl<$Res>
+    implements _$TmdbCombinedCreditsResponseCopyWith<$Res> {
+  __$TmdbCombinedCreditsResponseCopyWithImpl(this._self, this._then);
+
+  final _TmdbCombinedCreditsResponse _self;
+  final $Res Function(_TmdbCombinedCreditsResponse) _then;
+
+/// Create a copy of TmdbCombinedCreditsResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? cast = null,Object? crew = null,}) {
+  return _then(_TmdbCombinedCreditsResponse(
+cast: null == cast ? _self._cast : cast // ignore: cast_nullable_to_non_nullable
+as List<TmdbPersonCredit>,crew: null == crew ? _self._crew : crew // ignore: cast_nullable_to_non_nullable
+as List<TmdbPersonCredit>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$TmdbMovieDetails {
 
  int get id; String get title;@JsonKey(name: 'original_title') String get originalTitle; String get overview;@JsonKey(name: 'poster_path') String? get posterPath;@JsonKey(name: 'backdrop_path') String? get backdropPath;@JsonKey(name: 'release_date') String get releaseDate; int? get runtime; List<TmdbGenreDto> get genres;@JsonKey(name: 'vote_average') double get voteAverage; bool get adult; TmdbCredits? get credits;

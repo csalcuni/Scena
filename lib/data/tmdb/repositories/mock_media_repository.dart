@@ -526,7 +526,12 @@ class MockMediaRepository implements MediaRepository {
       throw const ValidationException('Titolo demo non trovato.');
     }
     final cast = (_castByTmdbId[tmdbId] ?? const [])
-        .map((name) => CastMember(name: name))
+        .map(
+          (name) => CastMember(
+            id: _personIdFor(name),
+            name: name,
+          ),
+        )
         .toList(growable: false);
     final director = _directorByTmdbId[tmdbId];
     return MediaDetails(
@@ -534,8 +539,54 @@ class MockMediaRepository implements MediaRepository {
       cast: cast,
       directors: director == null
           ? const []
-          : [Person(name: director)],
+          : _directorNames(director)
+              .map((name) => Person(id: _personIdFor(name), name: name))
+              .toList(growable: false),
     );
+  }
+
+  @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  }) async {
+    await _wait();
+    final matches = <MediaItem>[];
+    for (final item in _catalog) {
+      final names = switch (role) {
+        PersonCreditRole.cast => _castByTmdbId[item.tmdbId] ?? const <String>[],
+        PersonCreditRole.director => _directorNames(
+            _directorByTmdbId[item.tmdbId] ?? '',
+          ),
+      };
+      if (names.any((name) => _personIdFor(name) == personId)) {
+        matches.add(item);
+      }
+    }
+    matches.sort((a, b) {
+      final aDate = a.releaseDate;
+      final bDate = b.releaseDate;
+      if (aDate == null && bDate == null) return a.title.compareTo(b.title);
+      if (aDate == null) return 1;
+      if (bDate == null) return -1;
+      final byDate = bDate.compareTo(aDate);
+      return byDate == 0 ? a.title.compareTo(b.title) : byDate;
+    });
+    return matches;
+  }
+
+  static List<String> _directorNames(String raw) => raw
+      .split(',')
+      .map((name) => name.trim())
+      .where((name) => name.isNotEmpty)
+      .toList(growable: false);
+
+  static int _personIdFor(String name) {
+    var hash = 17;
+    for (final code in name.trim().toLowerCase().codeUnits) {
+      hash = (hash * 31 + code) & 0x7fffffff;
+    }
+    return hash == 0 ? 1 : hash;
   }
 
   @override

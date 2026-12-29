@@ -27,6 +27,7 @@ const ALLOWED_ROUTES = [
   /^(movie|tv)\/\d+$/,
   /^genre\/(movie|tv)\/list$/,
   /^configuration$/,
+  /^person\/\d+\/combined_credits$/,
 ];
 
 /** Gli stessi parametri che il proxy lascia passare all'upstream. */

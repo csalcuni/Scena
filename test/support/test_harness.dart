@@ -75,9 +75,31 @@ class FakeMediaRepository implements MediaRepository {
     );
     return MediaDetails(
       media: item,
-      cast: const [CastMember(name: 'Interprete Demo', character: 'Sé')],
-      directors: const [Person(name: 'Regista Demo')],
+      cast: const [
+        CastMember(id: 101, name: 'Interprete Demo', character: 'Sé'),
+      ],
+      directors: const [Person(id: 102, name: 'Regista Demo')],
     );
+  }
+
+  @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  }) async {
+    final matches = catalog.where((item) {
+      if (role == PersonCreditRole.director) return personId == 102;
+      return personId == 101;
+    }).toList();
+    matches.sort((a, b) {
+      final aDate = a.releaseDate;
+      final bDate = b.releaseDate;
+      if (aDate == null && bDate == null) return a.title.compareTo(b.title);
+      if (aDate == null) return 1;
+      if (bDate == null) return -1;
+      return bDate.compareTo(aDate);
+    });
+    return matches;
   }
 
   @override

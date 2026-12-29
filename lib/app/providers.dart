@@ -456,3 +456,27 @@ final mediaDetailsProvider =
         tmdbId: lookup.tmdbId,
       );
 });
+
+class PersonCreditsLookup {
+  const PersonCreditsLookup({required this.personId, required this.role});
+
+  final int personId;
+  final PersonCreditRole role;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PersonCreditsLookup &&
+      other.personId == personId &&
+      other.role == role;
+
+  @override
+  int get hashCode => Object.hash(personId, role);
+}
+
+final personCreditsProvider =
+    FutureProvider.family<List<MediaItem>, PersonCreditsLookup>((ref, lookup) {
+  return ref.watch(mediaRepositoryProvider).getPersonCredits(
+        personId: lookup.personId,
+        role: lookup.role,
+      );
+});

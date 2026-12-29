@@ -168,6 +168,28 @@ class TmdbMediaRepository implements MediaRepository {
   }
 
   @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  }) async {
+    final key = 'person_credits:${role.name}:$_language:$personId';
+    final data = await _withCache(
+      key,
+      () => client.personCombinedCredits(personId),
+    );
+    try {
+      return TmdbMapper.personCredits(
+        TmdbCombinedCreditsResponse.fromJson(data.data),
+        role,
+      );
+    } on AppException {
+      rethrow;
+    } on Object catch (error) {
+      throw InvalidResponseException(cause: error);
+    }
+  }
+
+  @override
   Future<List<Genre>> getGenres(MediaType type) async {
     final key = 'genres:${type.value}:$_language';
     try {
@@ -337,6 +359,14 @@ class UnconfiguredMediaRepository implements MediaRepository {
   Future<MediaDetails> getDetails({
     required MediaType type,
     required int tmdbId,
+  }) {
+    throw const ApiConfigurationException();
+  }
+
+  @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
   }) {
     throw const ApiConfigurationException();
   }

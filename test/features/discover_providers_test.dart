@@ -72,6 +72,12 @@ class _DiscoverMediaRepository implements MediaRepository {
   }
 
   @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  }) async => const [];
+
+  @override
   Future<List<Genre>> getGenres(MediaType type) async => const [];
 
   @override

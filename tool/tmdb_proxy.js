@@ -37,6 +37,7 @@ const ROUTES = [
   /^\/discover\/tv\/?$/,
   /^\/movie\/\d+\/?$/,
   /^\/tv\/\d+\/?$/,
+  /^\/person\/\d+\/combined_credits\/?$/,
   /^\/genre\/(movie|tv)\/list\/?$/,
   /^\/configuration\/?$/,
 ];

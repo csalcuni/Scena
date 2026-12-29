@@ -44,6 +44,12 @@ class _SearchMediaRepository implements MediaRepository {
   }
 
   @override
+  Future<List<MediaItem>> getPersonCredits({
+    required int personId,
+    required PersonCreditRole role,
+  }) async => const [];
+
+  @override
   Future<MediaPage> newReleases({
     required MediaType type,
     required DateTime from,

@@ -185,6 +185,69 @@ _TmdbCredits _$TmdbCreditsFromJson(Map<String, dynamic> json) => _TmdbCredits(
 Map<String, dynamic> _$TmdbCreditsToJson(_TmdbCredits instance) =>
     <String, dynamic>{'cast': instance.cast, 'crew': instance.crew};
 
+_TmdbPersonCredit _$TmdbPersonCreditFromJson(Map<String, dynamic> json) =>
+    _TmdbPersonCredit(
+      id: (json['id'] as num).toInt(),
+      mediaType: json['media_type'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      originalTitle: json['original_title'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      originalName: json['original_name'] as String? ?? '',
+      posterPath: json['poster_path'] as String?,
+      backdropPath: json['backdrop_path'] as String?,
+      overview: json['overview'] as String? ?? '',
+      releaseDate: json['release_date'] as String? ?? '',
+      firstAirDate: json['first_air_date'] as String? ?? '',
+      genreIds:
+          (json['genre_ids'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const <int>[],
+      voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0,
+      adult: json['adult'] as bool? ?? false,
+      job: json['job'] as String? ?? '',
+      character: json['character'] as String?,
+    );
+
+Map<String, dynamic> _$TmdbPersonCreditToJson(_TmdbPersonCredit instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'media_type': instance.mediaType,
+      'title': instance.title,
+      'original_title': instance.originalTitle,
+      'name': instance.name,
+      'original_name': instance.originalName,
+      'poster_path': instance.posterPath,
+      'backdrop_path': instance.backdropPath,
+      'overview': instance.overview,
+      'release_date': instance.releaseDate,
+      'first_air_date': instance.firstAirDate,
+      'genre_ids': instance.genreIds,
+      'vote_average': instance.voteAverage,
+      'adult': instance.adult,
+      'job': instance.job,
+      'character': instance.character,
+    };
+
+_TmdbCombinedCreditsResponse _$TmdbCombinedCreditsResponseFromJson(
+  Map<String, dynamic> json,
+) => _TmdbCombinedCreditsResponse(
+  cast:
+      (json['cast'] as List<dynamic>?)
+          ?.map((e) => TmdbPersonCredit.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <TmdbPersonCredit>[],
+  crew:
+      (json['crew'] as List<dynamic>?)
+          ?.map((e) => TmdbPersonCredit.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <TmdbPersonCredit>[],
+);
+
+Map<String, dynamic> _$TmdbCombinedCreditsResponseToJson(
+  _TmdbCombinedCreditsResponse instance,
+) => <String, dynamic>{'cast': instance.cast, 'crew': instance.crew};
+
 _TmdbMovieDetails _$TmdbMovieDetailsFromJson(Map<String, dynamic> json) =>
     _TmdbMovieDetails(
       id: (json['id'] as num).toInt(),
